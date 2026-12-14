@@ -1,0 +1,13 @@
+*.exe
+*.spec
+*.bak
+*.tmp
+build/
+dist/
+.venv/
+.idea/
+__pycache__/
+profile.json
+cache.json
+address.txt
+app.lock
