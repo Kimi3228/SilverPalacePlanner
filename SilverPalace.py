@@ -125,6 +125,16 @@ def parse_index(kind, data):
         raise ValueError('Неполный список, оставлена прежняя копия')
     return out
 
+def team_references(s):
+    """Keep distinct slots. Alternates for the same slot don't form a pair."""
+    refs=[]
+    for block in re.findall(r'<div class="cx-teams[^"]*">(.*?)</section>',s,re.S):
+        for ul in re.findall(r'<article><ul>(.*?)</ul>',block,re.S):
+            slots=[re.findall(r'href="/en/characters/([a-z0-9-]+)"',v)
+                   for v in re.findall(r'<li class="cx-mem">(.*?)</li>',ul,re.S)]
+            if len(slots)==4 and all(slots): refs.append(slots)
+    return refs
+
 def parse_hero(s):
     star=int(match(r'class="cx-star">.*?>(\d+) stars',s))
     b=match(r'<section class="cx-quick".*?>(.*?)</section>',s,'')
@@ -144,7 +154,7 @@ def parse_hero(s):
         return [ru(clean(i)) for i in re.findall('<li>(.*?)</li>',block,re.S)]
     cats=match(r'class="cx-rk-cat">(.*?)</ul>',s,'')
     pairs=[re.findall(r'href="/en/catalysts/([a-z0-9-]+)"',v) for v in re.findall('<li>(.*?)</li>',cats,re.S)]
-    return dict(star=star,stats=focus,skills=items('Skill level order'),combo=items('Basic combo'),
+    return dict(star=star,stats=focus,skills=items('Skill level order'),combo=items('Basic combo'),squads=team_references(s),
                 choices=options,pick=pick,gear=slug(picks['Implement']),epi=slug(picks['Epiphany']),cats=pairs)
 
 def invalid():
@@ -304,204 +314,208 @@ CATS={
 
 SIG={'doppelganger': 'cd56702c63ab', 'chivalry': '42cc3e38613c', 'burning-stone': '37c3771fd9af', 'bloodbath': 'aba9e8c7bc42', 'daydream': 'ac534baa3a0e', 'ordinance': '7c9b238d8f73', 'love-and-death': '7913e79787f8', 'unrecognised-gear': '6286368e1837', 'little-mermaid': 'ebdf4b971af7', 'cinderella': '0c02ec59f65a', 'little-red-riding-hood': '89c8a17e9edf', 'sleeping-beauty': '27d81ddb7e85', 'snow-white': '016f96596c0b', 'peter-pan': 'fa6214c63c70', 'curiosity': 'c1fd1055818d', 'heart-rate': '314707307e70', 'office': '7df82bb24652', 'ivory-tower': '5c125aff158c', 'duplicity': 'd97ab1846168', 'formalism': 'c4961af9e6e9', 'adolescence': '57e3913d2c18', 'would-be-adults': '49006b6d4d06', 'flashbulb': '261c1503fae5', 'entwined-fates': '41d864ab13b2', 'clever-tricks': '1b3dd0a41a74', 'silent-rain': '643d06efbaae', 'empty-armour': '0b1410c71896', 'bygone-saint': '49173c88816c', 'scaled-sojourner': '31c112c6db2e', 'undying-flesh': 'cb5f8bf45b24', 'hunted-hunter': '84bf5500fbf7', 'soulless': 'd9766dd68fa0', 'prosperity': 'e77965af0dbb', 'mechanical-creations': 'bea2818a9c26', 'stolen-silver': 'e3f3b2a54965', 'wild-trio': '71091270d300', 'fine-stitches': '9e0f2be27e7e', 'festival-drinks': 'fe02ee559c47', 'conjuring': '62e0cad0c072', 'primordial-mother': 'f1074771772b', 'rite-of-awakening': '0a3c5813837a', 'buried-coffin': '6c73130cf80a', 'withering-violets': '7b7c6279f07d', 'hatching-fledgling': 'b39f97edf40b', 'hunting-eye': 'ff4994e19d50', 'evermore': 'b91f39b9a560', 'mind-palace': '9fcd0c9b8711', 'wingbeats-among-towers': '8184986ecd5f', 'toiling-bees': '8323bcc3147c', 'remembered-figure': '44c18d987145', 'lucidity': '5343f52a527f', 'resurrection': '0ef265b015a3', 'burned-to-cinders': 'ca2afbada1f3', 'coin': '3a115ade7c38', 'richness': '23f3b687896c', 'aberrant': '3a115ade7c38', 'protection': '23f3b687896c', 'bullet': '23f3b687896c', 'fatuity': '3a115ade7c38', 'bellowing': 'fb27eac37e60', 'pincers': '08925eace97e', 'furious-speed': 'a40ed650b321', 'soft-songs': '9c0579503dbb', 'blade-wind': '29f4e36ac50a', 'rich-fragrance': 'bb2edea5a235', 'tailbreak': '192b16d179f0', 'sealed-fortune': 'ca85279c481d', 'cannon-fire': 'beee2e260019', 'shadowed-cult': 'd2a92fb6678d', 'unsung-merit': 'f99483819b6f', 'treasure-casket': '2d2535f9e539'}
 SEED=(
-    'c-rlKZLizbmF{053>fnv(t$`(6g9xTfbG;t?<CV)+nwT~=m#E&=ZG~Wo}nb4IUN-6dlDp#>$aE-+TJE<doMa42Cz?j;uD`21Gj%b'
-    '`U~?*?t0edyGV(YC^vC99iK=dx%S$ddq3-Cuf5j4Ug-7>*XWK-cXZ+J|MkMaad(ZOiH}2LK>xik{r&WOc6<8e^vU#W`s70Gf;psL'
-    '-}UaRU2q+nZ~JU|K7B_2JEEJvn!XUX+UCF<j&b?VxIq8AN0iR#lCiU64XyD3UAt<!?qt`YAFUqUEq<K-8$WP&ddQSUW5d1h_bvV~'
-    'CQg5RVfqC%0?y87cV>5IA4}8c(<k)ABjVx3^jM;nPG%p|m5=E0>8JE7-#k5>eLOw7@DrkR)3R+r>QCZUZfW{Q>gfymay)yVSh$0('
-    '%pOVf=PoXYd;T|lJe++reSt53m_D6-L^q!$Z=^=L&S2Z&HVToI{_EkdB)aKzdIYi(4cZZR^^xd|=;&8`^(=)@*dg%HcdV|7p8oiP'
-    '?c6f!#;{lKnZ~$(p(g*N_TvkCt~1&*T?~A!g&%BdJhsjHz;p+O)x%vxX3y&0q!*K<aADWPtGO^TjbYcU@Aoax8sY8lS@iq3Z`OAV'
-    '+par1b$sqSlaYxpt}~{ay5e>I_`<$p@3_Xm8e>xJx~4g--?GN8<=7XPC1*St)s0<)uH(DgcY4my^1fkuY`gw9W8zK*^${_7;U_=&'
-    'dF{g38jfu9AUdi4I6a=8(Ey)JkNqiq!@DaorFp_UrB_C;jV4WOLjMv&Oc$TTC-WtH+epmhFK80prg!sI`aJ#<w{j*;Uq+h~Z#uXZ'
-    'ZEgCWv-`9A^zL~&(E>RO*Fcg+e4fXqZEVtK&fz=@A~w$#PfqEtpEh$ZAphnVr}>`DUO$NiF&VmM*V!FfBePfMsVtU2*BbUr*R*ZJ'
-    'TO{4Sb<42b1Mlm|vgr-iUBeoBPwY6fT5M}H!1r*yq%`0!nJ!V7xRyD>a@e;<J!cRsn~^iz^_R?^VH-WP6RwtZmIF<Q;mzn`0Fu&j'
-    ';34IuaGmeSjqRV)pg$uDPk25i(ES>*Zj7xYykl)0@vOZ!eMxN}bL(Pxs4K(#FQaoZ*Tl~Q%jE%lt~E!~UKKa{BmRU3=t#n?q8~-3'
-    '_^4~xH1|f%Po0T7H2oPqFiG?eExK6mx+Y%Ha1_UXm!5Jhnt8i~+D^}#`P-PXy?WQdJC4uw`IeSRhg<ZDXbF)_ASRssVF8I?jQ0A5'
-    'Jsw&UtePEr;<)ArOR7F`4gOWk_6g1W*leda@CnT#8n$4*^F6ue`>z?!4;f^i%<jbJ`&+I-TpFXLLZJLvz6iwEP;u6q<%y-YXi6{F'
-    'Z3;~KIeezC`__=A=MI6UKhsmtS)Pag$PAB?^(QxDv`bo%yNipqwc8&DGknLLjK;25UI6q1XToYzFwJw$;~n#06rIMTP*1<+$;VUp'
-    'DlUgJ7{mCXn4lY<yYaRPOyva_T^g8{IeW{RoBNjCs{_b<UBfnSnJ#|m-t;GCRNV-tU*b-G0=njyCM4l1p>od*rXC62fkT@5(Cpr{'
-    'jjs8M)a|b0_DtI{qO<k4JSAxHL*r)MmS^o1|JIyJ_rKGi5^f~t?f0>ObJ&k+VZA%r;Oct!s{rQQ>U>$V*yzz415jaN3AJHu<1$7w'
-    'P?MeAk*^AOnT`*wwlN-??g6*icZTMOFP5l4th*9IDH2%=pVCY@ncbUx;A<AV5+VX8SPR}XTzL&FQnF(<=wBd@XLlr;e78d+|7C2R'
-    'rY?!!iu<<+);(VH&-^u%@)ALPfflahbGH0Otb8DiuhakzjwSl#oTT3={r$=Z3-&iGRsEMYnmu@VoJfhKOe*~lTK;J449z??z}T^D'
-    '{IqQbniR}|00}^l9vnM$u>?kOJ0a1YztGLWHe?u9GcD~wD9EDPSh&2mZR2Mqtu}kiqR_Ahrp3!}Z0&-Md0=|W@L)LZTSnco;#MzQ'
-    'Kn&N?_rD*kLvgS8C8s@5z!e0|iwWI@D4cz~u4{9F3RRxaS#Px!n9KQRY|l98k<mKv=38&FXItG+#*A!}W)4qKV>0%AHajFBpjFj-'
-    't~Crat&uaaN$4b|XxM;1JGUKoSl_qC{kl;nGXQ$nXwPwmF;C}cpER1fHT3QnT1NR6ZO<H=UFt~8OaB{hPI<bCKb_wU?p-2PR<R3y'
-    'E#A)b>y?Gdy!ePpnj}xJ-kF(ivM;k~GvL`1Fu6tK>Q63baRnJxmLA!2_V!GB*BI^wt|?kW*3e)jkQZ*>7?V9j%X!B(d%KW4zL1)9'
-    'Nj8aPA6dIGivIfj=LxO1QN3r~B2$TETGU9#(j81(NGdE|?1D{bF^_49#x^N-9h>Gq$+bP>XBV)sFg5~Juy6j0L-xN|qptZc(bf4m'
-    'ugt($zeZP=tj9kKkQd{Z*e{!qq#G7mi><~*DP=uM&=2YDp7V6Ten|SN%(yRDs7Yp5@WZ~^H5=n&g}I+c`|=j)3c@Wi{e^Uk&1bRw'
-    'Fs8}lOBwIBJ;Hjoz6VdHST&R3n3OR7kAF}4N(z@wr0KxB<<v)}>sfYW%|W2V7EX8K!h6<tCS><S7R%U~@Q#SsCN_60p%Ml^f}bIl'
-    ';i!)lxkt^}{^}v6(;3AC93~|R0e^yg&adW4xT1Q}H9V19X)9nxeL=<(nm#T|Ys*|Ak%^pC(QVScx7n<2L^bK~Xa9Ze*p6!mCE6I9'
-    'u{VWr9rYdP?EY(F{n*%p|EPY`*mj&j+->uO`p#H^b^e(CLu&5qL7***C#8Q7Pv-REtg>H}{SI<Fbqcs|qTrU~_M2(ou4l$BjyEWd'
-    '+H1F(^q7*4-XmqcZuBN>?g`C(=<H)lY3%C>)-A_9Ac)xy@Xj3UjSuREJ0RGJBi$UyrS2yF!JxUeZyb#3W5YHJy76m^EdVUVZF-<@'
-    '#Ma<rj1CXkslV(ldv`6<>8B?&*bnDH?k(HsTIOigE!n*KL2iX3)c9i@ufNe%Y)@g0cpY!Pub@g4u$8G5ZBAE+x?L9fY)CpEc#?nA'
-    '5B)S*d$~Sge_7DrPeztA#L}>>olvmgwSX?o$T3!9w~sxpI-J4L_0e^PSPiZLon(kP->uUu>}99{^y4nAu%RK=#ja}&VygnS;W3S8'
-    'uqNK(JMzb)71Xb@JvZv><he;VIM?y%%x%o3x@JOmi}2Lg#;CtNvA6x$nx&qbq!TEd$Prr0q7iuC0u$V*cWu+XS;Th}asB6a<?Lc('
-    '*htQ6fq;*~nawxl+1xD#_)7xQk};EO?Cq`&%F=(6a_;S>&({1pM!4h3vnkIeZPDm~u!%s~pjS}`xRD-0FzQ)e-u9N^n)^hg?mg!4'
-    'K9pHT7+9?=U!>vgI<c^XUvjMQdFbo7#CPP6ttmK#%ZBBpvBKY!P_oqwk5ydl3Ez4Gs!MRShYjS4sKLc;n%T4(391LC(R23mA~i?S'
-    'Snjy*#A9iWIac62h^7&@gtPW{G&=9|P?clNmKY887^*XA;-qJvgk1WO;<>}#3y0t2o64~^miVC)6R%Hm0ijl7U%e#+nz%0ZGn^8F'
-    'y0SxdqYe8rvTyC}IbBHNZru_77BL%Lb3Ac}^&Qt4u*o<<8~cuH_euilatuqu-ig69zn1#}NYmBw!Vczr(dy!Tp|bqYvCxDp<FP!q'
-    '^LkN|1wzX<vO`l;sn2#&i^WBzq%(?$iPfCe={q_R;!Ew(F<lW6NcEmmr&YH{t9d<3G(FM)%gT00zC{<-?-*~7!`R|?_>P>O(ZW{g'
-    'VmYz_Z)lvuSHHVcSeq#^kUm3PM1Bq;S!`=8e(+Tm77NheM>OAV#yy8|yw5Ev*np(vlCU4|(KrVCB5(2ajYP8K^2cxZ^v0{+=`Z90'
-    'Dee5mI&SXRy?M^+4a~7IaNNB<;q7RJIQ8wxaAd|H@iD#Sv-p9F%i^Y-s8~+Sdh6%J-M~RG3|p)*0TnwM_+<LEcqPwRwtg*q;o+jX'
-    '(Kn?xBTq~39*hu&il*$zt~ZcT`t?D0hwo@H#`Jz#Eje3v>hHZ{-ZFU+D2iTFRIR3Ht(u~%wPvGPYbr{usmisc)~Gexom#V_*HpP('
-    'Q=6@t+EQz3yIE5^O06Z!wN|rHYpI=DOVeweR-@KwYc;vikm-+tPc3|Ew`($er#}ilweYE}*JQO#pVSWh)}kimmP)_1h`8LM7G+IQ'
-    '=?{L>+W6GzfKy^srK<`WR$7`&e>zQKpKhi;pd)&_rnF_cxlQ~uWm%^`{7I)SDKh$}Qb!fywApOX)n=3W*lg1+Dlyq?<CBh0dXsL}'
-    'X=Ivuhi>lBST#E>3`j?=(Y*@&!FZ_nq_${OR2@SkYZxaQw3gnesTvKFs;P7f`k}TPbhV?mf5LAnco8Zt(U8_!tr|6<DK+XUaYB#K'
-    'P!a1yS?|=SuNbdJgZ|N=5c@Q!G>94ok_HZgN7rdwWa3+<w<2SZ@m7czMW#`r0Z|khH-+A~Lc>IzRGJu8x=vgu#JHj>^pAd{78MLH'
-    'wb`VX+H7EkU_fbfsFzKQD~&*t+H7i=F*H^h4G_J=CdOCCP*TsRO&%m_Q>8XlYEx~}jG|elqUStVbX~{T(3o}TH)^v*ZMGUTAPt&f'
-    'GG?4sYbiA2T7*{@%$*&w*#wja5HGzUYZteq<^DfdwzT|CJk|GTb~iK!lE}aSE6E6U;SU-CEVU7;3ACc0%pMboH(D11GFa*Oqto3r'
-    '+;T3dQ9(t<^HxkeNpC2PP4TX5wQ_K;Z7FMZK;2Xa^043DT9bQyQ{1<64ZptCUatd9WkVfM^2~iKkV4FJkcjWQP8F4O_eZmb{M4P`'
-    '&`lsLuXxX<3re4IwvZ$^$`tNVAxY4r5R3u}n*^av5`;~XH6$uL;Rr~he<Uzf9gsy(r8G$}sw5Z*z6jQ|Mw>ug4@6=IA`#M%Xvrk&'
-    '=nny(40M(ukV#Y$zBeH?HAqdZ#c)pe-X?h>x2ZWob-K_dtdw=gPo2<M)=63ruY}!g2*-8@DBhF-=Y;ni0#xb+K0(Sg2wMr$A^Ax7'
-    'G{Jkb#kk(WCt|y)DGclQL_)9GrXeF_r+$)DCM<6N)PdwAa%l`8+n_qAKz~AahIf1-%BoJ1ne+yFqSL}Bs1OYWD6ioYaoUoJQ(}No'
-    '9->fIl46pcCK*EFfF99UQZ{SEi6<%BzN92=M5z%)QW|7ZX=Gwd#*nF=u*6UW!m<H9!xNS?J|yH6dNm4h9|}w*A}|#pFg0DwiZ%wj'
-    'gJBjzlis63FC`F~&?1@`ULI!*Ge#MMj4{R#(?3njqz3C0^p9o}2|N|51PMGEV+=7ym}VJ$ru#{gpnp&s+BGr0D#n;qGa6wUp;kgj'
-    '{+@9GEB};K=Tj`lh#Qw6!jql<fwdp5Yr5sGShcfzEZ_npIhN@E`Ii?G<4j<Z;Zl}KCV-*U0FVH`ma`?q;zG8B<VtYn{kUP~)TPV`'
-    '^pEo<e%ml>`cl?}$Vu?#{kU1?gsfV~9BW*0*7&ED854$N^pH@xfrgz%A~ySwj7$0~L28mkeHLz>L;PG8l%(sRlrDo}jpY|a=^;~5'
-    'kpykM)e*o$AlH;(!_YsNCv3BIJh8-P2!RBEK__sffAm|6erwThY-xG+8tjS|8x@T}I5i=h@RhJzhVdk$Wx2)12CNEANT?1Z6u#=P'
-    'HX0C45NvG-wzdv?4T1>wDVhd*4PV>%id#G}g|9lk>I7d+7$HrzGMXwnr?XYs0*2}UQ3WUp2xUBl=;~-dP=-*LsttUVsc)*>gbjkP'
-    '5Gw?x^i_fUf>c#CfM%QIoZ4pV7Gg@rSG}bMQVT{22@HBujY=eyCz4Y3Y&<~C3;_-GO=U|JVBqPT1R3F0jac_usD8?gr2Z*I!Z~QM'
-    'LGybK8h!(5PkhFEBk?OwW)Ff6L^hS)Xg0S<o@PWWzR_&t>}K;D-APqh&_yk87iplr$(?L9XsTs)Q&n<yQ{7U&+1=E)^ab72b9Yn!'
-    'Mt4(dZ(-81G7y||NLK`22#tje;`8a(()6kCxQ!_SK9vk5z`tC;5>43#sl<OJ{$DfkAN9R4h<*lz9`Qz!xDxYX@d6CZfzV|Yg3BAS'
-    'vfNR{q)vJF>>0Hb*c91t#pZ*DSIROcA}qU7y3$&qD~fMcmeZMLvz)HzD|DsYj_4)56-8d5EA4XMimH~=6}5O*lr`51CmQf0Ju{4N'
-    'y8rR?d2CnIdm>{;)Vo?lyv~RBR^qi1udkVS{WRhedlL1DdB*3`jiUJ8PSh0_g^f^K&*{gDy9yU@>50-Jd@4y_YcWn!AJ4<9TA0(d'
-    '_*{|8mQs8~+v|;Jd({!uiq27GojIyx&r!&%Ff28FpYk5Nh@Z#zCx75SlrFadn)wA+Rv1quuquJ|db)$>L-TV-nM9C5IEv?;LA3Hy'
-    '8W6~#2THLteTm$Ph_rl)NJ@#?`*8M{U1F>a{{n}6u+tSGyp{W?`U>K>+1N~nv_?rC(u#IS+f0YrN;w@;m4Y2omCbZWS4--UUbI8{'
-    'W;)c-7IjD*hKS{VO}83PW}gt@L$OUP;-C5KUCdGY4pEYblJusT>8*{omR~f-69ZSmxf0HmHM!85jC+w{g`5()yYIUSk2#zpq$JZv'
-    'm7&RdPN`O!cWo0!=;k_@X;Q7$#no)rjdibCYUfrrc{kU=lHcEImh#5BrxxuTg#7&B>U24OMw-Sk5jYe9QaE2IIEKJ~;2nv=vDKI*'
-    '{=*1$=`Et3F8k-0SU+~S68@F&e+`6x){$R7I5&B0@thBm(|=xa8jIkhVp0W2(EG$cZXl57vv~p;7?ctv6&yPCASgtjP8z%}=wWNM'
-    '9{O59d3_AxayQY<=87+}<W8zvo9yF?ud-eCt84|K>6_@Ly4tH$N?w!NT0LabKVH-&T_yOO&oe!lo=ne4^?8vn`I&<BuAq=%^2b`q'
-    'l=+a$IZgiRSnW6CSS?OvLFCnlRcHk`h&3nn8#Q`G)IVyTWG^dPG`=LN`EXVs`di)^TZ}2x0H{(lsvZ2J!D%!i;@>}O+xE`d(q|Ic'
-    '3W;n5dK0FF*6~z;mZt)UGq+88rb%MEsbEOk7)&Tu2{nK|)2n7xOUFQB2o(&YP$;9S06n8(3~&yMMu7(u=dW;xi&PgC>J`+1j-K1z'
-    'SLA&51|KmDp7bq{Pv-XCmKY35F>6TSV?U)b*eaF5ro2@$e_FZxY0xuDWw2c;gL$3tdAZYza+h6%D<YPn^|)dpDXhtrad0)bo?jGY'
-    'nV*#)ssz!uT@Xc+JMhl0ulNdum9<roZAzLw<Wi7F)331ybe=eNNWY&-thAC!OiTP?GO$wie7#`<t#TU>k~1LRESY~rP4M3=n}0n<'
-    'UR|62h?1X7FP@I7VZ9Cxas3NdlE~Kkxqt@~mEI<z3-$j51Np&s`Ekt(hAS9;?O^y<2t1GEuN4~x>|*c()8ogm;k>6S{_W9RA)yZ<'
-    's*8CFn7$+)-iPhYFcjac$;pxc`i(HuT!kHVgCo>jZG`lVF{I{V2cjpLWjbBvd_gi!Bm?+b#J@aYe-m=#JmeIEfz-L~(UUGSy>xMt'
-    'XtaQmzvS3LC1olp^SXPTRy*}1(u6!=@AKL0quB#iPiLPHCWs`Agb2b9kT*I#@G@<Zp&;d4uG13o*5(;fiZJB+kv7VaT7V-}**H7e'
-    '#ksQskwmNM^5robP3LUY9C7~Km??9eo|k@v=QHF<K);A6S$x2}5+#)=dEG_H(lbH&Y6q7B(XhFLaURs?IM23X13q*wZ$Vx0yquDc'
-    'yteRIR+#2L9a%pU00)&FIYNGcU!&0a9-f!pGluEN8j#NqtW~1r3Q)f@9-#aor?KR(;xI^Bd`L8reJlnQ6@$MbNcf1fHWeNMv8;(4'
-    '8N;NRJ(A=|3t0}LHTg{o3*HdNdAHaX^4oc3+^VIFuiSWr1FV<9u(COJd5<}$PqXOI)A{rz*&}yTGbH;2GIpB%%X9Kg_2gTVz#xx&'
-    ';|N#+ewhGAA&^lNq?ISIBf-Sr))uMcn+<@OEOIC#Tv+o`#Ut%|L!^pt6L3PXw43yqfVB-&re}3osp(B%bEl@Gy#}GQ%rUw$<eH3#'
-    'XGUR`dU6M8lnHcY<hYlS#hExHA*ka%9bvnO8J0VQ&4k%1c*j>H%5M-+1(H=!AOyj&0-RMa9txOMRKPj1*ed`|MMVg23sB!i3T7Rd'
-    'mUW=KPSC9A2oBacvKJDdqaqKphOaut1EIVM#AXv2nVXP*9Om0>1LhG7tYXYmMtTj&_S>z5TvHHRUV~V`VAeRZK1vFB@y=?E`sNiD'
-    'P$BF{*pRFt`b3>0ofT*iH4#qU5M>2q<fcYEc_Sk5+Fk@SgkCEW1+9pZ10;AjlQj#$7KYOkgcwlF4P6LBzwAI0dXbEg6#5a$4`9x;'
-    'Fr0{v#$d`}gfy2Vki95rO~lkAQd)tkL0!i<U?5mPY9iKNl|vz^wU-IC&%6@AM{JF!R9K0`g)U8WCsu!kI4aPRk|VKGYFnPytUycc'
-    ')!I=D_ld2TmD<vawxs232cR1%)0dv>;SNLKGv4b)>9nvgVt~7EgNAg?$a2|)ZRAJZj1Zp+c`M}ob|P<%eDon8$EuLxYv3mEPL_)T'
-    'Wn9eS4S7CqxR+rzmM8ouJx{o|W7tgFz|6sO6x@q(otDF1c|~kT<U~QHQ+W0gGrt0^)zt^PoyNHSsu<T-V_TWyxw%!s6yX#{J3CfZ'
-    'ek0=PK7?f=zY#x?k=%%{<(F<tW2h=QSIN28#KK4|y)~zyMoQLatXsb>*#Z+IvrJZ*jS1P2)>NnDhScm{r8<w+YfaB=OIf!i0B*E~'
-    'W;*IVrRP5Y7~(9$bBTAY&pGtfOGo}9QkOY^<?n;8bOUtLu{qLk0rO+=j&TLg6+C}C;km4HZlUiX>zq;ZZ+p%y2ZM7;@hd*+wwy(E'
-    'tM#`%?6#c6)|?&pO3%A3XHZ+^yjyRwXItIuy@+Sj<~=Y#>?OQmZ~BjB<nQ(`7ZFAaBVj9HR0*TkQyBS2uYyCZtOlmX&TL5B6k=gh'
-    '0;LEO8xt8tnAng|D8j-@u)pKD1H-mP8PytQ_t~#?%IP;!5^r7gA5Vw=fO@qJQbGQA6!Npv_;{zCX}Jos|7b2_&%A%-&jJa=zUW+*'
-    '9i><vq2N690v2RBEtOHJZ1~~23z%qbZJGx)$56D=5_FZzhQ5>ueQgea`$o^P%~99PE_v_?98vS$r%U03>6jm(oFDZwQ!Q1vU*Z01'
-    'vMumA{HwDEv<9C^Y`~v+2bGTD?)3{@=dTOvM;`u$7P*%52z5~&(g1G_HU!caWJ294mj`vFp-9c>w+<Wn3QTD0aRA`ocP4hPz73q7'
-    '*qEy6I};>Q$f%foNTeSSXVd4R7(2<Ck7f^|^592I?=l1f(MuNzi8iZEiAp$BM!`a(ASDau^SN}Nk&~=3w?K;M_?&4S^Zmzu0`Q2E'
-    'sI6u=tjT7YbSatB;8gh<e5MJYve{J27|>K1RW_&k`h037Fv-p<+Zgq?C-(LN=ha;f%DTg6DCSc2UG)iMxUc-n)y_pFv8tVmg*z8%'
-    '#f9g#E0+5$O4z_y&PiT3&ieZpOL<YZHqMH_ow1acR$fovy1N=nInmZ<1M-1jdEXkEz50$ZHnU8fmwepgi2i%RNA(^<dU**zU<Kh6'
-    'NK|Hg&m$^b1<`cD5pTHK{HUZx<pe8wq?|q7(fn^=m4da8e|zWca#1gORGUxO<)d8qShaViE+2J$g&Lh1l=-l-O{>AJk6o*KGXqO!'
-    '4`3${3Nw1%<2?*Svc8C&S!O!Y4W^TEZaLaig`O39eus7L54|F<K~h$(ulmX2V?;~NXL$y^cqB-*>9<t4a9^PFg}eqCTk~+++6=eZ'
-    'u}Sj``}th+u&Zr^-Rvl)6mHcb!`t2nzY7AMQW)0rv#W1}-NkvPMwU%tr0yD4My4s2pbz|7gfKCX>mwEgd!1=W*N8?&9>1`WN~TpZ'
-    't@0z4<wyE8uaH9l0sc<t-_Da%Halzil1gW0J#SLk?5ylhT7ePvC=K?;2X(_8IFqbHeJ@e24%}hm{26bWzvSArL?q@%0x9VdlgjWS'
-    'MH;L2%qz)JNscuS@}(zx3zN6;10r`cN56bRdL{qFIvA6_8%yIRMWb{4mb?d#kQ^elwwzKV$?P|?S6Zs}uN25_`_1fEdu!Eh<v(Zm'
-    'x9FFiY78s66Zw8KdzF@7IpVS0KG=1JWOtFlHO>&$)Y|kZvMYL~9Wi(~d*pwOitEcvOu7zY>Eb%tTow6T3F=BvXVv&fO^X!4l0bKd'
-    '@2Is>)s8|<c+#wJC5}Rk2+>l!xJIEyJe)6BFr!ct$)Y9fKkFK{*{hG7pOUFE%*uDdvf~44|7&>rBADy>xX!#v8?h6H*O|0*-6x&l'
-    'TT3udC8nxyxWeIe3uNSt(=4@UMmu-3ZJCucIwiK5zqm%D%)aI=xuFzl67W75_6|_cZpSu9{mfieK+!u0&|-bo3jlt}m5&l<2!AN('
-    'NmoHH9nfP<R%l+Kc@;{PC(U5tn5i@(g@dC~i4={3N+VJ@+$ojF;<%>%WH=_(k^htJ(`Q)mofq&w_<O<U@a!|*&8e<$GiC9g481kh'
-    'cvYpL0=Ej>G7rF=v#0L;#Yc<M0I;>FM#GBjq+?_&yF$aN?X+{YqORAUbfj%%S7%tY9WARB_9HkGn-soLwvLHZ+w}Yg$sBaoy(cr='
-    '1K!o@99M<3l~Z7$Q{anO(c9x#srEY@&5bhY%PZ?f1N%5fWxQ%bP3-hwah-}whg^9DTRe!_gIS6&3<kB|aNbF8A^K@)W*<w<B94a*'
-    'b}X?On&_Ljn%+I1xpjKz`#3h)!G-<H?w%)P*Xo_`P1$7k+6(*F&hDV@F}F?+h2Lg#-BYsrret<ZZsh0|muPjJ(VppMCywP4<g<s='
-    'g(GHSu9(t$0fmezt-<wd@lBAIb5|9WJOknFRqs?hfCeD9yege~3(^XOPX*Yb8Yjx1vH%wqI5qmNLAKDnZ4xL#h?4+sq0FdUYtub?'
-    'gA2K~A#q6LHdGXHh0Jbng;$6T`aj4Yh;T?8AzC1*+oV{?Z9;ds4e<lLKyE|G2(jKoFCdF_R1%fZ0f;C?Cdvv6BJLQA8->_bP?%O}'
-    'HXwyiuC@goMT6kh6qG21yw|j#^eeQQHmbv-agy>-W)$jp17f8?L)dI|xG=0je^B8SjW^MF6OEG&!J<e>3U25F5!tP??B<fKBn!Q&'
-    'tu2Ue6mE@(Z)&Wg)TsMW363G<ajfwuatT-Zjb4^0<4V6#w`3wNO1aW^qA&AEVuU+lB0#YsX)C0;97uCT=8^PDx?%*OAwfa%C3?%#'
-    '`Y@6hNR-g!5ySvu{Je6n(1{vCa-%XZ)E<<~l`()Azm_Niiy;$LgI9=}J!3!!LgFJzc7`K(alX*j8bPy#Sy`GrwY7T8Y;k5v<|P_3'
-    'Tb!A8x!i;ivqf1^it+*RFfhA)V`y~^yWVw8V{AFYEbH!+qhy7E@P!+)Pce+2^BHZh`gK%xyc>|0uK48BrAQhh`Q^#-eT7P{RC49@'
-    'lq-v){Fj{pTla{CmgAh+n&&3kTdTH^`!Ix_<1pe{Cmhm3A)^60W5+g!ID&R7GdkxU*#NiMrROJb@**NdevGHM7<0KXO`LnXl^K>3'
-    'Z8ksJW^Hd&7+YcNw-00I_BMi~{=b;rpWSEM8?kVw60fu8LJOOop&a9qosEUH;Z|!VePd%mUAPsSY3FT3U8gtc+ZqeX!L8Vgme~mB'
-    'T(#^TvROEpwRMg?M-E3qo|D@9aQ0Cw%PLWjelX0+Hxx9GA7ir)7FQTsVeIRv$DZ)1{RJrlN>^-)wOEd(Tdd7;RNrE4mZ1w5YjKHk'
-    'ykp_m4gq7gpOqz!g}|BbkhsGx@vj)OV`qA=S~w!)QOd|E8f~lqTrWA*Tfue(+piyN|1NSQ<!Dn#ovV@c!8unm>*H~*X4Zw^T#YP4'
-    'U6WAomSNX>t~I<lTCjWg1VKNZTUcb~WF`D1gW)^|dvv8YnQjIO#~Uw#!;9mBDjcqG`1Ql#rH4w^#o*;fk=DlFoClBA!QQ1!tc$xj'
-    'P82P~+^#eH>4Xq(Hv??}rYB<ij+NZQxX1U3|9D2)PXBV{g{WY(g3(+sD(d+qR;;Mvv^sQpPTW<<E<j86*{(!$0X}*j+EvJALL$3k'
-    'GboCXHEZCwJ&V-8fkVLMF4R3wMYtT!$j77Bd?M1jOe8CKEzwqG@>dvHVdU}(=xpNgmN#$Cw6<uq7p!0&Cn1onSo!e;h4z+yv1sw|'
-    'I0;qVk}npj{2hP3)!0%m3KVm#u~~O^>c+lt(;Q~%bigeRTY}T{Nl?&<e)!7U=}&~?UL(4avm;&d>81nQT=P|MZUt!-q%DFp=z2vl'
-    'OsH}NVGEjCQJl(!k8x;%p5<j)BeT!!kpZ}~la)c+3l0ratxdo5O3TGe%*#xPEKN|#$g>u0tP0_*(5DJ7iia1aIEjvCAI=^xGd9y='
-    'h_Y!dvoYrbg%;3i=cS}B<!hNiIUn+~fYxF|a^HeQ2i@nE<=AFcHDv;vLy<j=lUMQ<@_nS+;ce^}@i-rkqV!LKVphCQqTwpGvI4(K'
-    '^;#z<bh-N(tG2uTHpi+hufO}TYRl_ximcl1lD(3?G4A%g6lA?!JA2dQCHv>jW)BnDf4t|B<xD)EkpgJ0oeIn=Ft0S(1-`(G%R=7g'
-    'Jbx+AEOIwC+gm9QsEZm=xfaagpz@?I?_!vN49ng;Ff$<LOZe_!K`+fW2AKKYftj6c%xkEMc&V_a!kQGU37m8b;3eXe%LJ6b2e$x0'
-    'B0jfF%m|%qsEImo+$@YZ<d{4!M@M|G@_XKs8D)mNtJThA1ql@-#B&gO8F;dC+Z_j|zQW`OUj@f!V>gN|%p5Maa$EJhVM|<dCAW!v'
-    '(i~2_a$DuC)uqn9a@*wX*g3c0z#8`IdxmXv%>{)JZu>hS$iT!w&Scu2#x=TkiIVglQ_9F{5jIu9cLm=Sd`IB>)5PLUc!f}=kqny?'
-    '`giEn9u6S^b*3UkrzFom<mX`E1@B|rA~4@D58fV378e5CH_bzP5eMok8Hb3J%ZC0<^Pt5z5c@;J-EGqtkLt$2A-j9*?3-@ZNtYMc'
-    '9p^lIN1T(751c<kLr<yU55RPMr^ur%T>@?C2Gh>kE=uF03fQScMI|Z{n!eHy88oB0t-p>s?l>33DoX#tG7KAIAcBkw3OH=8`Op+t'
-    'So~pQ3`DGg1!W^P)_lZ3h?JZdI~MQrY@6BV&57(iK8bTO`-CLGF`CE8$CtDBXOE{RQBiP1kdrQ(S%=P}4OS6T75rE5zbs<PNA7r`'
-    'tW1}|N|97PIIrDC_UR%If7fpzJMPMd*!A1UipKI$bcGf;P~IGvgKg6_d-WY_carHqf6ge+2p{IYJLX*4zX0)AkbFQ>y2>;&g5;A;'
-    'S0^JY$gLnZrg3qeG;Cj;!6_@U*FQ>2be|Q~lMdC<t@a}N_xkLlqIy1dlG=C)%%ll`oXn`@k4>tq$jOdgHZ!SWC5stI5_{6MdYP3D'
-    'W{;@3)cx0Yyywz|gikeFHqi3Q74`+FK#>~Fg9a3iX)vtPvgblRUV$QSSpz3gP=;kh(<@R0IYF|aLFh&Bp)~<v^c^@x5TJEPKG2eH'
-    '6O6Q}y$*q4hhV=$@X=`l*_x0SjBl+#UO;>hmJo9~O6Z`bP6vf_AO|#noyK)_a6!X`HZHVrp`)Q6sDcBcN<+aP6@N7R!3ChFBI5!u'
-    'QfZ=mjta4WB0`GF)ph`GDk>edP@Ja)xzbYc2eph)Y)L`2B}H$t<isDAp#<1U2NycH(7}aHoAIuZ6bnE}Uoy~8wpcPWYO2D8iG*;F'
-    'L*anhL^6bf-mH=Mr8nWp2O3hX)<LzWhL8~`^#swYpu7|P4ta_KPt-(APH6bo6jg~d9!MHO#gi5EENVoFT2B~8j3NdxtWYF-69omE'
-    'ATuyof=Wg7JL)=Nd@%^5AaJ#!mLA9k1wtGGnyVJk?<g9DfrT7GNhi6LJ9bz0Gs}7F8Vmd>Ev(o&=DQZhhst`Gq;4@OJqX@f5ZtS5'
-    '<sz2n#8xy-;9_E05WBV@1h<igRMU?)bIsAjb?H4=&M-5W1Tg!89RMGso)V4F$kKhoJ2IgSGbNYW3(W{MxuE@^lv%qaG#;8+Vg`4F'
-    'R)ZOf8Oji+dTOvH>afW=*UM@_Nz<?j=`*c2jh@#C{<J1kV#QO5l^SqBr_VY8ijGAoV}%mb(X#Heuucj3X!#OfI@C1iXkZPc(Fh=*'
-    's>#sVut-}_+gn(Qtq$t4q4bzeZIb4u_*yV8P!w_Npb%N7$vT`YAW)I9ycD3CQ0Snw@e<@-Dgde`*BJv20>lNhwNOv2g~DMP*0u(v'
-    'Ph$}PqMFWn9?Fh!={CKcL^V_;ivXJv(Rvfu*6{1DX*EIx0-QFChZ@F_Ku)7k3=vLLTf={;xAa!H;@TX}HAMBbsNU;WV1oe?#XF3+'
-    'j{m~0=)`nj%n-Q)Ss^EMVNWRXfXNAcID&5&Mvd)@gl-JH)AM5*$EyE|bqdsGimg)rc$Ux`BXu-h;3nQw$`KAPU~@?mUbOuht?0{J'
-    '@%ANGZ$v1<OB(SGORUj~y1bQUV_6g40oWlK`D3TvwT8XyO}>|er6`G>Jo8EqOJhg6A|B2>_Zn{_KdLVG<W~4v;p?{mUnBNl!W>*)'
-    '886(m`S<CUtkK-@4gqC5ZyV(_qAU)=6S86bW)?T1meWXkNnf;5no%0_adllMGr7Pir)NHz-HoTK%Ss^tN^|Jh%tFsBbGyRK3Nycj'
-    'n3?~)B%@=pu0=LZ79pHkWh5ILi;&JsSS?DpottN^AZaCYoJFRmZhyF_Dmr$nh-_NQ&THPYSxKD4)%;jk+2<7&zQ*=>S=hMDNG}g6'
-    'ml^71A!m7+7M20&GJCx=Ts5{$*ENRY3|u|u?D8i<vz+&UUh<w!M^>M9eq^m|^a^7ueY4Ux|MvRkp6iSk?he5h$|aZLMe5!Qp3BOG'
-    '>|f81irGgGDm1Lnu+lgyjq}^2ac)m++Z<=+k-CS|XYrjO+@G}_glh#X_a&!(D?F|6w8GO0Prprgx?_wd+3}dSfp=WL{*gGGH6NLI'
-    'RS?K15+^Pef!M{VvMPwJAht5#D+7Mh2K=^Z+s=M=#?nJR;Cd4GXI}On%1}4`%hkSl1%uz!Sfkjn@S`Qizxm5TWE4kB1m#1dgPPsu'
-    'bB#>t5DQeKAvxq+Ag8lOnej>MFqVp}>$9emz}iL_Q%hj1y_qr7)@MyAXP&Vi*cx^h<f}n=*X#q{9Q!)v1{RNH_<+U5D&U|JBHvjd'
-    '@{|)hiM2U>CYIe3&IEWGUC0^hxQ2VqrB*Z~omO$SXvo=ICZgqSP$|}6bIs<|g3YbnKdo4UYSHG{p)qkSXELgf_Dr*v8Smwv$pZ3='
-    'h+4Fh;@uF`r0bxT;p2!lSOqIo`1~Em=ReVUdg<vk=LlcF7mopgHkL!DPX*&*v=^x5smNQ5dT!ckaoX+toNI-tXY02Npd)8zTpu~Z'
-    '-OR*VsK3QExVX(b$-Ii!i2(f}0_lJmHc$mIR4DnK)ncD;UE$koKR#I(7?+YOiiJxF7K6W~<ccERGJ;D$Zre6`oYl3rpcVw1&B9DS'
-    're71aVlIOOlE`N0g<%s_gh2&%-)*qNQuQ-yoCz!MIgB>3e37s@Jj2L{mJV{o$fQ-6@xZMZp%gOe3S`nMVtHUzh>#LwA+fss`i^Vt'
-    'y2dc8P(paN$uAmxi1gcpF>{BUq^mxu?4wR$bJd=H1!~`UKO{0+z8{!aQGFw($ax9wMF0)minG?IvwO*`X^R!Se60m(LsoB3Dbn8B'
-    't*J#?Yp>rstw4K9@ps3`sSV5Cc1`1E*0Cr~kaFA8ThIJdsSiZXsAQtl8$Pv+#MJ)f%Jo=5@^{|#=%vB<H4+5P9tH_Yvb>3@w`c2('
-    '84qOXhZ(nL>w)PH1p3~{G;HKScHHq~n4N?93A^Rq_jb3>f?W<|!zWepY5d61btWoZ6+|;UcCm)5o#zT(zT5EfOD;0>)JKxV;1az#'
-    '2ed?QUkWVIn{&WQ<n{nmy2fzm4C^~qW>)u?r0RU&mqryfB>r<24}QGDbfl|RRwnmILzP3ULXrweup&R_D79mj)yK55a^T7QBRNoI'
-    '{-LGVGXF>pgqeFNR9^Z<&)Fv}qC2t2nLCR|ykmLj<ID^H<V)Nny6(}Et`MyZl_lC-wa-`~&37GX;u#y4U`#Ue;u3U;XHZ;%E6GfV'
-    'OAsZV(NJK?WH_4O7=`ItSx12ZBQN1r_lnX4F~84QpEx04`7$2r^+P5qy$ho0m=bNaI>S)`%6A)3{w!qk^b|rn52z#`$N?<LN0x$1'
-    '@_`%xlXxTmnXzjcBNUwK8l#(;DF;qC0`(!Zmph0gJ?E7Fh)Fn}eMq;R#zE$WN0iJZ5Y2Gu##^p-+A7GYAcvPKYv;FFcIUE{k`Ls8'
-    'oWvu`At&)b9>|G5;z15!jy2e`%>gZFj=lWniD?c;^`3Rh8e;o>w;w~H$3*Nav5|vtB~QgcB`0>e9<l-D#SompstO&y{}Yt|ZX~_Q'
-    'q@`<2n&4$J7#J=?Nx*BgniFsL{lDiT-t<JE92)!!6fBgIdciSSC_VV!rB>tO1+LUuADQkgvu+G~e*UUxFTP-1>?_WN^)Xik_j6-?'
-    '$QfBb4&c*~u7i+7g#1KVah`uGTHgv|CHOSfbFr@n4n-9#)bq;Mi<Ia8>%;%!cg;1&1`VG(s&}1U%zO4*dW2w@C~<u)kwoE1v}(aM'
-    '?^${YSMYGGBY)uHwU4IHn9VPu#}hC{(LxHx@pKmrntVL!oGgq6-QA_xRJW6J=QB|ool`sD(^DpRM(>%=LmVa(fxkzzE-@|Xo%zWU'
-    '=Xd@!&<sa?xs)-_-#3iAtcc$At-U>`>l$OLTX&3cKR)y)vq!>$$3DvO^d-mDyx?3G5kJD)Ar0vVps}Dwk(JzL2D;AfsP634*{_*M'
-    'pYa!ONn&8nFrUBl*5I?S@hkMa<m^aeI8O0=tnvSx-Jjj(*#jrap`UjH!}F3UJ>}_nJbQ#XA&s<gEkHs{=mxrF+4f|F<Z{$C+uDgu'
-    '>3=8kD5U(HAHsrV%PP=rzVAJYZoPwNS6G@dA2Istr&1H#n6@>xMuRvL&oNbfdrox8=iqzZ{pmP1H*$pgXiDMtNfUeGS|-2LeQVTn'
-    'V$J@Zx6UH76mW}Uqldu@^$DQ+KN19T@}a0=PMZhypBmj*%)oz6zphEs-|(T;7s13e4{Fl?z@0f8(8D3ceC<z$q)jp$2VY}Ruz#36'
-    ';LNQY7{G}9EGQKlbHlyOlo*f4{?}fdtGJvk0RcSd9hn@1w%@l#dx-<Kf0;eTipOc(XEfU$L|@bOzy1fuxBbX}t`Ll+N|SPtjceVG'
-    '_~q=_+@Y{ze<CC~!Rz2q!4nu4;TFvI_(6UbSNXvu%kK?U7f6QmJiD$nAX#DCRx*(A3*w*Fd<4Y!v>YG)IAaKiE&}8MdJD9qOFpg4'
-    '+0eLHD<;~+0Bt+&kXGopUpML_%f3Z3d9>%m^K5=0CFPoM{hYAE^uqJSFw2*T9Ie-JUoxcYOisGa<nl=an$uuv$97ypyfkAR8^1rJ'
-    'Q4vOd9NB^o*U?oxDqb5N%@{5ke&IwSEiU1mBL*;U_N=|WF(d#&>)W>D^lT`NJLV*|wtwpxr)MHDia2-qRa7)x_Merm;@Rx?x8>=A'
-    '1>T|RX(yukl4;vUl($d4psWv~k@i=@TQgZv{RKGhG8EX_GfBV$+KqbGHr<=?8Gb5!{=_-~+_86}pTRF=<4sTiwj0tFrVwN1(?qOp'
-    'z*2#+(FCWKF>q)e4bARN+la5l$L!8L;nN7fpS#Q`Yy83xxGjwS=~2M7peFsJPc6Z<mxDGsh=n=cF<f(>-cP;Tw{97>i=(i{u9;Le'
-    '&)FLSamKQfu$1J<L#Camxp37ZSd*><6s1eM=F<0HoORn6!?D6Ex9<$iQCySzofjp?W{Jos#9}d_cU<+z@G5@WBa>GNSvq%j+{tJR'
-    'HPsoic5>iM;tDUe+z5s_;3sk#29<n2nNQhvH9`*a`F}CF7`Fw+QIRhuAyIIBlT=A$IvV$lF{E_2560`Zb1Nazo_dBKW^;`O8UK}7'
-    '(ZrPx!cqPQK~cIv6d}L6eef>51B#{3jG*!+PIS{qja_GyQ1gEkt?x-Hhi`pT7w(Dk=xo9sg$7?hQhGN+aw7msmg$7#<c{kM>SE`D'
-    'Ky=@6?Ovh_M2lqrIQ7p^9Yfx~WHdSEbEPm{VmV5#F?s1Kk!Q{Chave5;UbQU`UcmYVH>@89jnjy9O@aHH^R>5UFfqARd62Fx47Q('
-    '2;>$hk+>N(Ft4`_msBn=H88Q)977J_+F^JmgBpQ+w`od)iXUzpo+D#A;O$*OXG23MVsJ)dW8XL!)yIZyCQyW(6fb}#l2D*oq`YL$'
-    '5wazCJMy<hIFOhv@dzM6{O?B64N%WLymLVV;UIS%GAaT~+aUcc_TGQZbN9YDi2NbT@sHy5%jogI&=!wxWWh0e6L(}nkWAvI3R(Q&'
-    '6e0U1Snv9hBgcW*@fa$mKr#drat~i(10x)~9n$Fiu_LZVCcd~%+!4fMA2}p`PITCFa>mL=BG;#F`=j|b2;$2%XS~TN+cya)>m%ad'
-    'CXf-QDo1fC&B>m))W~t5DaQx)Z6ZR`^14SwoZTEPV|(2RVbg-B+orJ-A8@a(AA{<#uuG0XI9BhT9+lp~qq(QSuRX6XD|Dg$07eGp'
-    'm=r;GuTLUpH17sXNPs9G@5Y`iUCuId6PHV|qMo4R?oP})$wo82;l_Hx^lM*L6eli3vTp)cnzz5_cE60VF6c_AV90c(>w<0>Bf95W'
-    'U0zNjV+RsxG)m~a|CdKo<eFhCS;R305tIn3Oyrt*4>Yl&t`kiXQiA5j;A#)<s&U{4!Wj~Lvdo>hd2~py^`W=D;5&pM9v*mFthd#O'
-    '^DCIuPvbtK_qdh7M|2sjkPe4dHr6wjP?!KC4imo>$&A^@%_WMTkQ6)Rs>Ltj@8KFj@O6HCBlCSkic$}=UAQlXR?G<gJpye(`Is^N'
-    '(03!pS-cJ!nAz6@8tba?F>5fK=wvJGn!N*7bBuU36E9~IfQ+pT9HtTuu%qNz`5S@?D>=q+WnSeLm)>4^YOos2xthkVb<<3066bul'
-    '%hTEJ@iDO5VK4lL0V8;LP5DgbOkMaTdQP2K+B4jQU_KYQzwbmG6i~xCD>rploL@VJpA+7kI{~LeSrYz=Hy!DRBSI2)yoU4S7SS`T'
-    'A%?B%I{U-KK38~b?m54GL>~mQ_n(4ir7Qew=_`tC%P~^xLezSyPR}&=;`^iksE<VO7cVFf{*w0{Ay$IqH9rC^=`v{fTF#rGwE>{w'
-    'z<bic4@P3Eci*vhTw`Fxy@$VIkJ!hv`~1pJ@v;M6!v|vQ{n6X!;(3ugLrz~$uu|{wNyZbuCR?<WFuO-j*@f_o*cCB!-X!GN7gw;v'
-    'ZnY56XS~yd;pM$f*g6<>yro?dyu<n}i&l<f$9;ZyH;=uYM~?S>>5rt})wl4l^iSTy3CD`)$T538I0L62ek1Ic;DBe%FGtT)^cXWe'
-    'ct^gq`z*SzBmg&O|7>T>Zm)#*_jk<2Ifn%uiXJ`@hw=Tsy@Lm(OS^Nv-%t64AK{dR=vQEo%|1!ISiHcKXkVwNMP7|V8u73`cJ_>)'
-    '&3R)5|A520UP{&H!CT?yq#OKPy0<H-KXKMRc3H>ROWY>Vacm3|i{X#r2A;B^uI%3!=YU$mgosRwGcVEWOMlvnq_BrH_nxyR&N~Dz'
-    'X;e;<Z$5=T#9?i_2?jq6sfl;}lwZr8(A>WsJeEFS=l(te(50DUn4F0_FyO3@3ubKcoU$Jzf^Ij$o6}pLi_c3i5W6nCOglu4l*Uvx'
-    '{=m}7(;P)$!QFJut_eC)7Kgv_P)kT;zgYQ+P>UoS!JdAFHwfSIGv6gH7SG3URV4C6F6osqaVG=P>*Gdzd^vcD&(6bFdkIgG=AJa%'
-    '^S#?SCdkbF8L5hfJ&q}{e_-M4kLZyIIE)zSm+=^JfydI>NbDWOxCpK>E*SQ}v|=g}zqiw<Bk(P8(~`v(Pp~P}n8a!XhWQ{Y5|n%p'
-    'tr(iYquY0SP7)_RXM{hG<HWV#&K2HHtW9II*QfCvT9a6az%Qw5_XW0kTj#+bU5Y#rYyDS3gZ2`?usRo_mDIc_lDC|AlQ_&!PypR`'
-    '?1|%=Bg8k<C$5p?`p>KcoqPEJ9`cg8>#x>(BG4k-<_JhhKlDh=s~*J2smP&l!k+y*^k!Q~jZlE;v9$|_fO(L_|LK>W%wu@{lKs5T'
-    'Ls78H;Z)x{Si1SWI2-t}FR0Wlb<s>1A`oiS$2RMpX}B@H=HECA`1>NV%|DTF9yvnEXBr>HYvTT6Ku~&*39b-A)81MN+qN|zliV4a'
-    '$;g^Re}{`03xMsN;O?dIfi*F(a0r~n?Y4QYQlwem{1<1}jQe**3>}YIB+KO6-kmXyQo{H0j7HxyZXLj_*u4o~T|6HgrU=P&VLj06'
-    '#1?EMNDgoIX!bB<i%7w@*u4qgU2o|$jG@l5>DG0ISbMI4O{pQY;cngNTD@f4;hDdV6Z!GHEq}3Dc-Q~>g7<iYWQ&BSg-uES$W2L?'
-    '(A2U4&o?6%>!XHk4vl%aa})>kx5RD5S4fdT$5Erbp26`^7nFvg)n%nFs~3L${{j1+rLX'
+    'c-rlKZLizbmF{053>fnv(t$`(5;efRfbG;t?<6z1w%g*O=m#E&=ZG~Wo>G#}oDK^3C3X@djq9eE4AR~vX?rg^9|o{beBu+I7Xx?x'
+    'fb<vUm)!NN&3BO^DN%0Xa5_GbL~`x5H}`(l%U*k}f4R^b=#Ji-7|!^@-~Y>nq3!JIBLg2t`jGy6VfKgF`TX|mtJ&k(+3fL!+67}o'
+    'zrO9>SG(ZY7T@;y?0oi={&z$-e?5CHZncb|F`D4=UvPo`caJEY(<Oap#~hiH1G;wAaGdF`O+T7_x?B7>`&WM8?(C2$jVHQu;qP1g'
+    'VM3h#^up{*Y6P5}&+p9d&Oef7&t{M5iHF3)^VzXPEuG9iqAMTL<FilcSH5|6IR9vNbm3=2>85E}g4CbIt=!V=Pt?=r^yPT|9<gu-'
+    'U70_W=+9kT5cm9V`gl11aP}Nu{y2Lw|B!Azi{D6%^z7lb&21DSEB)7l-%51T>Ffw(B^tCN?&?F)8PU<N`RZ8$p`b(P=r5*vA07Sa'
+    'PcP`!4*m4g3lnoRwu}S1x2Nw-baPa{sc+l%5I@*X->^)b?;HB>xpy#{3{1UlntWl`(I<3I?ZS@fOa^#)JI2BI!q4d1PcLlKYaHmq'
+    '<t>HDFQtfK9N1>h;67Zi>{~`%ANA{fL!S&T)MPxo=h)*t!@=CCweW*wP9~O79~#b3H~YAY$n2TDn>4rL6fW!<m|YjfhCb>U_5Fbf'
+    'T4PM$J(GT)42=4YZdrAEr;g79dpb7o#jz*cuZiGn-?nxfeP~WFUb~KAjOw?{iDTLpchIsY({Wwj)hD9E&cN>5Bh&qc8NTg!-}I?7'
+    '9oEOhBn`l?YW^sO*5#jO$Fnn<BPX+CZ&lv#$J$?&Jm;U#tfQGn^FFdBe}h><7avF0<0Wfbk1fV8X&v3B>GgH;Qv5Twawg4QgqstS'
+    ')xQ>QZT27YcjxcY^yL*nYy2!&#&H_ar5agzk#(E84D+n%$WmRtzNG*Bw3!<NyqhDO=6f<70%B{rXO8-YV_246XlWN&(0yZK^d{yl'
+    'BYR1Yr!;E|;)P@UvwM>{9A<UGvK@1jP1B>0)YWOv9fPG5zGYacJG(Y8X%)<zjvS+B?~cr|(XTVw36u;?9f700fq6@}oCEjk*tCef'
+    'x<jnEPwdzPsFpb%;(Gw82@QCt+9L{6$27)3%zbm*=aCc0I<`l<9;)u?mfkl<VL)96F$pt9H^X=deSr{@R~@6}b-p9F2J;22%cn%)'
+    'F+)~Nhq*?q)2oOpF@WDA2DW>%7u5DKw=NJ=U0Ip=O&GRvVPhWUqdYYx7c3Jps^VsE#2@nj9Z9%V^dmP4#-{tYr&}}+$M(<dsWURX'
+    '**-K#*&Ug5vEFkGysptWsxCP6lw;B?+$AAz_uW;njp^I3_iViH=)7NSDNC8SMX!sN6R8lyguOp1pg`#3y@75`M&=YNXvdn`jxoma'
+    's!tuAe-$&I5jZ^a>1}*WGm3`LpZhLK=bZbWu=GD<nf!QuCp!1vaCG8QA7|<e<<IzKGJg%Fe!UqVTZYS~ceXa4Uk%uxjE*m_1*t$^'
+    '_stP4gdKuvZ%rl01bI>Dgw|4+thbC<GB~8JJG;1OnY)9Dzm|5K>3HIZg$yxrU{6_}_ZL*o6~o;OEf_LZXW#HN=f!drmxHx}7xsZz'
+    '3L9S~(Y6XKnkAB<Gzc$qos_i-%29?(Rejf2bc?FBn^0oQQdyHBW#6>=bx1l-F|~|ahJ#;vH$6NF>!tx}#P0NP!!f`N30@N0eZxl#'
+    '($a=DS^guVchk~)#!E8a{UHv4%xAokNjkuSXIq)U=8AV~P9y%`Xf2RniNnngfx9_eYHDFSKHT8ycKpkb+_~KY8v>t|&24Ydu4!Jz'
+    ')|lR>`2^{QX)m<iwOwfun!d$n?~XmIuE%sdd2Q*FiQyb@n*)1fj3)=>>c8u*)8GY$R_doTk5A_J=I?uoF|X5*7UQo}caf~TLYLW#'
+    '5s%wnp-#^4NVGI=2kOCZBC9BI!G0$0-y&VX<u(7hT*JOBQBzoAP%8Pn<G&NQ1RV5qa)8ybM8BMqN_9$qzxJSvy{nm4Y<8pRgO|ta'
+    '|8iY^G2kHkcLbAoJh4Yc9)o#en-+fBHhg0MwzH2rAV?2R?7Ha4IBHbK+Vfz=7;ZzJ13L&vhJjEI8x#SUY+L#-4O-jQgw+Dw8XBfM'
+    'TDzcQ92oAR4@M>8E`ocVMVIu$ANs3a+$(;`X*?Hjv%`2`LU*AS%s*Op=WB@-P@Vu@Z*3P?Ip0;6coDKM-)+4jDD?G%zGLV^cS-lB'
+    'dzRS?lm=>=7AIqXKAm{}<Q<auP~z)-GHrater!)I(jsCg5H#Qcz_#s->igzoP}l2Y(}LPR-m~pdWTS4pPo1k%Z^a!WQ!n4c7QFiq'
+    'VEoQqwyrAdA;#<ey%}o4D&B)n!~&Rov$B@3s1Jlyhd56!e=jZ{o@DvhQsk|xG33^HR(~>^#TAs2@1EzdZ}06H7MU@-zEhr7t2xry'
+    'eqe|g=o2#Z2{?8vqrVF^!qYei{`xM!gis<v(L;(~Olf70>wWW<IU*$`;xq(E45tp%4!{J=swu(7guo!Oo4;#Yw9-gP+0%b{0Xy&$'
+    '-M1nJ#y{J;w7eM&;M57>z!!`GzVq-JUCmhee-RQ}ys21h%#_rYQK41eYFv~OR=xz&g67dVPdo$;B(MLJ`+P`<GrPiW)XPPO2p=n~'
+    'vOJ2r3kNG`DrIkd#}-^@bqO&YSuSFacS3X16PNC7dxQv1eGf}rEXwI<LJB+o$Gazap$026)U@x+x9elWaeWSZjt$s}tjpfi!Dhk0'
+    'o{~i#T8k5V%G=H&;>_4Fh56wB2!2Lb<>LVs{2n!Dd5e<_6nh+z)R^-m&Aj>d1;6>n!Gi5e*YHGc1;2oS|0S9AX!^J;4L@}OhStfF'
+    'oziWKthQ}-{xrfCSn#v=?sjPM>B9KZCr0G0VT{KE8@8VJ%Gj=oPTz>@^D&JB!xA9n5&ehEqxpT`$`VgX|KLshT%OQXHt5seM{dVx'
+    '0T*Z(N8{XnJKZqrIa`*8F%}mPYqy%=uU*e{i>gr@3yn%3oX?q@9)7uc#8Sy|O8aC9_Q_<d>-{PFZG?R|viA{4G4XUn^Oo%#5dQD`'
+    '!pIozO%Ce1GbEW16+;UoGriROgHDToUq2YvC%R=6+)}PBw=;o_-WY~J@e!sg&*4)K2QRyKWm%516Po=G7A4Rdmfkas@v1>dd3D3w'
+    '%4T3!MmSzSyrbCu_8M{7E&#2dMiy{-Q7i2@RK1ii!HAP~sfU;JvjbQ68xI1nZd#a>N7!3?^oFNn(;i{{S>{flPT<{xF7<VSCEpt$'
+    'sH2XJs_-K0*&{4D>J~LP!oup+X{z^A6hRCDE#r|c7N5Y<(9(mO<CtEWzwqARJMtfHC}_Z?`+3z@$<LeYJ6XpA{F1GwWG80em=r!u'
+    'OCJxmr`EO?A)D#rjJr#NbrPbL6-UThwpc%Uy=NKD%_3gT(5`2Gr>8q;v1KDr{9&+g+>y-=mMSK+GEN}G&-bhmE48{{k^Y;MGgc~j'
+    'F;pS{Rmgv7vOI{EV!+80U{y3=GibusscE&=@k&YECPD6cf85{?-7)rwNZozR<|qxLjClWASsOcIz(WxC8$SAY9=LNaxvwN|;B-Nh'
+    'D_b$hJo@-;IWw@D!(#=9>q}XD@!imv%22}QXwX2eNNHT$rsYFRo>YdRq4(|mycz>XNQ?ePVx*5bnDE?>lJ<tgTN=NoSMVOck8)gf'
+    'C7vgE1T&PZTC!PB0xrGNwYiT97Y?h=w_YM`Wb7PnCj42v%F+U$!{k;CfezEi7X%%CqP#HZFxB+}p*>15>=@8;#wm!2XNZ%enmP{N'
+    'fnCCRi}W*m;f6g>8JK%}b`Pl6tJ`8fKmdwkOs3ALzT?<K_MlDC#=h-X{gMQFIes?0_pmtUmG!PK%;{=*!JCWQvg-0+jIy?5BLSXi'
+    'zO?doVAne;Rp8XeM#3VBx*uM80)_M)T(O#`G`q(k)nc_B-Q;MB5b;b`-Gr`)!0~$DuG2E#BluX)NtYb5iFGUlL1-oao@MlLaH8=o'
+    'z9Z*WVPS{ea@}JC+k;UKUw&joVKuv~qr8bKLUGq!ii`{W?1vRw=0yD9smd(NV4jX?&fbjf{zQdTZu!OzG*(R_{<C}ZF8siQH~9KS'
+    '!isZka&Pzy`pb?9EaYJ>YwE7&f{MGJ*V*@s+?yxE&Cr<WB(3%aBml-M9HQNxj>bj=qaV?fIg6e<zbtOb3De~qsBQh~SJ1p+!mw{A'
+    'A~7Qgbso>Y5%2dYYZu>$&Cy_m-WV9t>!GKmw-3fR&xEF|>8?AFVfyu9aEIr$)+h9SS}i$UdmQY&W!y4&MJb9_Q`B}%X}4;Mrq-H`'
+    'X053xwWcc9n(aod+3D7rU9G0dotoNg)zp?+Q#;L?+Er>TS+2F3jap0X)>>_?)@?Ov-A=nEHySeiQShmSPn}LprtkDe!KW5Jb+nqS'
+    'cIcDZrQcfAq})>Jw-ynXThyZ5R#f_f-`X8~>UO~?v8vKl1q~~$woHGzO=6#Jraqt}TBoLTWV*RS{4`}*qd)vfqb?~j`lnJy72>qn'
+    'Y|zzalls`~&@C!4+3etxhEH0PZq{gInp&4`?$TH_yDbbzSFX{$3jM)&sQ9F|XjD`ULnOB`PBdsOtx;3kG)!t+rCZPswbP)hU9Iyo'
+    'epCL7P;rTdwAO0XsEM{xqplJs^au?Vu}+k=ZjJhi@oF^a9}NnzPlHN>*v3H8z+v#{I*p4=e9QD!WDGLi3h|=IG)goeibCV2&>L51'
+    'n5dIV6T?c^i3^1oS2TtG(QnkEg5jk$oAgqf4a^V>D2)#FvWan}5ol7I%{FEXja8clh+bk7<EvpPsb|zC4-&PhQkyEZsWxdw(JWKZ'
+    'a~>?Zu3>Cw%)0a&wb`OJTMZhJ2F)-TGp=20DKz6+gjW}gogK1Tg<SCEh4h--zPKf2Z>GRKL(A{PRsN6WcLRecjtq>}l8ne#{?I10'
+    'rZxh-g;w<A`6D9nTI-@u1}hzZG`hQnTh1jlEcMQ3hg%U@C%vXLHpRQL)ylzrdrMif1L~$akca)w)|%XFo8rEcYxuRT&UzhaDjVv6'
+    'l4tH?ffQn%!#KTNo<vbecYip4z)#)rkCyww@{0RxvY_-Rrwd7fqg3G@7Lo)_3c)C#ut^ZwBth6DSwo`26^?*3`bPp&)c{!pRZ5ct'
+    'qe_C2;EQ0b-RKagYraVALL@>O5-piz9sMETlY!1M1Tu+A!uKYmW*bto-C{T=eD9Dvkvr5Jp*mgY5LU_><flexENdh!h*!ey4uoT;'
+    '3lwk4fOEq8E&(d_0-qq|8icKc>5zORe460B*<xI8;S;glY%2`w_(Vdl*`XmLWT$?TR3<EM0MvoxBywpCAlslis6c;0cZPR-BFd^p'
+    'l9}`ddZOFHC#Vn&1t{OfC*rgv6Q{%gqdY{Rti;76Jxwx%!~s3hW=Yws5ht#s?0Axrv=OC76iI22Nu`mAF&RUqy227e<qOLO^bA*6'
+    '()f^&Q|Q$w#C;$zm5{(xgurZTVpeo8*j)^>5SsKJ6?!SY(1aGz#PISsW0*0@7-WnwhM4}f#Y}3jPC@@@Hj%(np-PazqcO%1V}xmz'
+    '(Pz4!Gzt0#wV_iJ<EvtfSv8{(rV(nzgybI>7qIeANp(KOat!T75Jb4L^WU-dgLO@}+!d>Kevbv5k0i$u{XhTmTw<K@?K@mbv+o2j'
+    'v>E^s;8!+VLM$$2OGvI5XYP+1W=_pyPN093H}TtsS<^CE6Cx+ZoBQKtnG>>VDRZoGMOovYR%T2XlHudu$p#ws<cZk)12Qh@vjnM0'
+    '=J{C=i3IU;Sx}O$gHo~#iZqsA5GBXZhD8#z^;TB^4}n}$h7CjiV4kqe)^)`an;`@e00xb~mHyFhE&8oRzp<s|+H0^YT5MD_eBsoD'
+    'aKcx@ZW+dtjF#mV8ym1H+CoBgA))Y9gSF9saDrg#K(KW**lQ3(xKC-fVXxt92VZfEE2i*O!&i;qs|h2d$yP>FMdviON?X8C4Iruj'
+    'MFF9Vrx0D;HV~8{6sBqeUuEi>DmP(+;48!mfhm1eAip40)iyx0Lvl{-uyqSDrQxgAQhlifql5$oy{SeelFAcF3A<J<pr#(u2=q;5'
+    'OBG<?>YM}_!Df|M_w7LalpAsVQwqh#(PD$<_Y5?=29lomoOg$!S02yr`yB{vtG(82Zjn4q31NS&*~r<==C`_&s<Nbu?Yv#2f%-Og'
+    'velremfB5K$=OYHOZj$pQ`^#(bW_XSP3>FV&30!Cla`eM|0H6vBJf;jENl>;&%TjnPdvwML=o_)q$mO2<pP#y!k$Vc{wwkSii!WQ'
+    '?~Ot9b13u(nv=wph!=|&U|<deE~@}sUXzt<M-`Jg<*m4<)RJ#gq{9`P4=!FQSx!V)cBOQswL(`E&#Ww`GtFi>UC~zPO1T};N_s1b'
+    'yh2wx<-QeFEvGAL@vbOqt`*L2<b^Az7~gdNquH~_uBiJ&%8saewTO6K41}-5Yb9P^G4c9o$S3wV>=Sd1&&-XY=-y7)6&Hq$KwHo0'
+    '$BViOmvHHd(jt5+abIgOP7@!`!>d}D)3x|qk;|4+d_+6zjc8}p5p5TpqslsSR7szskXb>TZ1O(kJ$4a4i|$YUllM@v-12GW7hGv!'
+    'Je9zz1lFtR4qiN*kUPpGgbcz_yyy&~m7manKn~4Uilx~L<mg7&<`aZvO4Qy5^GECwV{Q1?IH`u6t`Om^+__6u5Xa5NW;)bvl+>Yi'
+    '(GImY)1i)1PKQ*bV24y?Gab^@k~*Xn?U1&a4t3khIwVeKMCu46Ta734kBRW1*d`Xi)O>(6;;4O#C`m*~dfiC%)<#>)FPfv}FDl_&'
+    '3Fpe1Txv~5y-1M?&N1EH^IZjJCe9I3lIo*M(d1pHR4d85wh1G2a~(`IsaEUaYPRdfy4NhVbE})Yo9kf7?{76rd1KvEi*^n|e(`vD'
+    'vYbC7P2-pd9Et!b9C#EQL*U<c&sX8#Zp0G*QHZ+q22oFz{R>R2A3IzL|4R730>VG-46+xT8$Sbi&PVC#KQA~Ji+}7ft^&m9ee4}K'
+    '5XkfSB7qbPN{Ev3Pq4ZW6d+JH30{}<u(etbJuRTTKKgOFo9Je9#TQv}C)KS@_Ho5m*(v)~w*1iaO>|RT?NurzugUgWJ!I2AS{yK0'
+    'CHR8RGd-T2%+5*mc^)(QnS%7TppatnM_Ngh`H;&wP5$aw?YHAtEly=Y<kg5(XazWkwIKEzHF`zVKWd(2FDqI!z9g#oaF#FnTkaWK'
+    'j49Lrs8TelUHqfLX*5FO-#csDanIV)XA;>8iEIUW6Q)JG>#6`PR|ODfZkzN>lf-sY!H{+^m{6=@Y5;wvSIw%HhJnNoDi}tgP=-|j'
+    'dPc<<;2ai>0uLz8U*QlJsV*wiE2slqEw{a|$ocFIK4R!U=~*BjFYLW#7z|1=Ye?Z^KczC*DwV;eyj3!P?Q;2RL(eFc!A_|R=5@yB'
+    '<xVTgU3xLskXQ=Wb&ZImptftu!Bziyeo>TWepZ605=7s1K@?8zz&pR5;wuzZ)>cLOD{20K3!Wd%zQG>QdF<FB{eCL3(n=~ZE%A%-'
+    'z)IQm^#%>J%56YMPM>_UWd0R3#(%SH{<R2sb#4AbN`AZ)L^7%d)wMXp^{-s(DP8a9a$8JPdXtDQ)&FA*<OkpE<C+x=S1|m_!SHVp'
+    'cpgf^EH(_-#oz^|M~`8{c~4io+rzm+0v|+J7jqRbEh8S@gYC^Q6y2=J$&vv2jWE<)g&lQ+Bh*}NgtUz@q~>A=q9>jzJz3^_Nit3('
+    '1NcV7zdUAt6LRD{;CzL?)Vc1`lP)v8WN{N~w1ASIacrTIGL@8h)xA!uoq7^!LLRgC`E35-{64Fv^N$G=L=r|q1mOqB8=dZZnKsFg'
+    'pK>nOX$g62^9(6P81no`8|6qXz>%tKoSpW?g|h>pM61d2<q;cA=WNv+aWdYBDRZ5kmwtlhQ{;(HzlbPVe!#pEC6y?7)kR6>nILVo'
+    'gG;_>*xbQ57wU7IXIrrW54y8kP**%Jr{p8wUV1Dms5_91te*>jgUXH^A-~42VQ75^&r9#<qhw_D$>#^wD$#NUsNWk8Q2vn9Nb*;4'
+    '7$hk^B%BpL5`+2~_O=KTJ|wM8g@-^aYa&O+FllBFB{|eWnuBOfev`t2H^gz?E%v4Sc3&E|YANF@H(ufZYh^I3Y>r*tWA+Q?EIagc'
+    'K6^p-$lb&Y$sU1}oo4Uyf_zh5`PL*b$Rpo40+xVZCcse$WE2Hy<q7OaFfq7wL@N1a17IeL9Lfk6Zo8@Ck@meIQpI-&I3ZX%P5Mm0'
+    '+5sxlvzn~bv?j2*Thq{9gHT%L7+o21O-95sqcBT7xr;Q)1iCVE+{?(~OdOIB)Nr4MuwBFq%U!}|!fX}1<0}&7H;AYL$*L$2g5X#I'
+    '&MFuW1<Wcc;2c@(6#%EAB80aEsP7;JvxZE|8c<#%XjU`?2WuSJ3klFwk%zgBuNuY!p}Y#jW)m5in~;AT=G*K5<`E36V$4)V`Zkj7'
+    'cUm#IrXaSw2C;y_tZ`<2loW8|oz)uk%`GgTLfDb8Az4H8i8@C*E6^fpBAmP-$_mKHO^tZ+Mo8dw+z4n0y;dj+S`j4&NbqnbYZihn'
+    '45upyF`$?mnh=Iw*?}hXA{iqo^dpoXz?^AeI1wF<!IXmtX)Z}1yHV0@5mS#yX$7hVbsgh?fnWjI7P0oK90<vFCrhY(?v`smVrx91'
+    'TuUe}G&9kiSp6yDs6b0fj>JxhZMj~v0xfk`Yey~IC$?f%YD+8HQafim0Nqfb!sJ{JcNhYn@?JNJ#|70recXK$G^A^Kn#(3=BR}${'
+    'g!oj*TOsdv6M1vwqYnT%Qc4$JeK&!7vRqU<<6;)C$%}cz-3+slJmE*ldBWWt!)DS3W)7ai;9iXDq#X9jOJX}DCkis1z_Xi}`6Y0z'
+    'u0GhEB*wLu#kjT_+sXpZ&8-rq2&XvO*)h}d8xc?MLRiM~8}Sn<$&L70e(9DOLsiMSO3u9^7Di&}tpyGB6T*eZq+}kau3N7z*%A{Y'
+    'wM<r-jS1P2)Ks_RhSc<4B|4ARYfVdSOIf!i0B*R3W-{tNq37QR7~(9$Gl_St&pGtfO-KGbRGHd`<sX8sbOUsgu{qRm0rO+|j&TLg'
+    '6+C}8;km4HZh`M1?VM5bZ+p%y2ZIYr@k>7Hmd&EN)%x2WcFSh5wP44+)bnoH47OJ}@7AC0S!OSNFXAb+c@GQ_dogd=>)xX&`MbT#'
+    'MTF7PNZ3jkRl?}i6h_|BEB{a{tAWX}GaC{&g;>~>Kq<n+#zaODCN?A#im<Q}?C;plP`Au+O0|ahyX@CG<@6f~iMOtLk0(RFPrcd('
+    'sUZJ*3i;`2eB9H{v|NSRf3%RXXVJg%7l8y~UvweMj#4a-kbfR}2@A5El**`7HoS1%B}_E8HqC>YV<=il3A)N<L(61BTbl#mzTUSj'
+    'W85>+OCEd-N7SPC=~D1uGUkUU=STh2R7(}^SGfO*Yzuq=|LXict-+@f8}MiDL8W83d%Z%}`Rl@Zk%zydMc&SNgt{mXNr1No8v^MI'
+    'GNEpj%Y(YoP$XvbTZav81t!|-aRA`ox2IOWz73q7T9~TII};>Q$f%fqK&0;zXR~Lb7(2<C59jy8^57>-?=l1f(MuKyu{NtsiAp$B'
+    'M!`~}AR!CqvxRh@p_8l;w?KmE_=0I2^ZmzO0`QQM*j~+WSd+~p=~6PM{;Bdc_)HQ&WwWW4F`$Vus%%cR_4#a<z$81bEPXuKo?6>W'
+    'oL6@_DC-WNp;$=Ochw`1;=b}OS34J##Hw~KmhN066&GIEuE_RVl(2!3%}HK2&ieZpnY^f58)wDa&dB7YmDkg^?yg2AC++pwfP5fW'
+    '-Zw`^zrLeSj5Jf{1t0e~qW_-oQN2fyUTy*qSV1@i5|$Z1aEVG+K{Q!#L>sO)KPstFIl+n^DQ8c2IR9HvrC{yj-|l(4T-1vm)#ej+'
+    '`6w4YR_&gt%ST;Xp+;v4Wj?HI(Q0t&6UXe`Ou^Fmeb@<v!i=8xcn<@Stj{B7mYI%pgXyH4TMjo>p=X7j-(#Ko1GmVlpOlsBtA4!v'
+    '7*WRgEZ2Y+kNBxJy_O0W?(=oNfLA|bYaVV}o8dM+HffPzFQ023cH0|aH$93efm^l6@OC!B?~;J01ctTz>}nffcX^(vv1ySQsXMxv'
+    'l4*)1=zXsiAxsS9`iMlqUS}H8HKLJ{$1iB4l4+GptNci1`H?>16>=ybz}pG^+j)}8W@jy5Qt8aB=S?b`ot6DbD=@+yrQzP>psqVZ'
+    'dzyBr?*+=$fjexRKjlsH7hJoRh(!EIASGR5QYl`fP-E4ec_le2$+6}^zT{+YLGm_!K;(|*=$DU4ujHRt2V>HABWc{EaCDB>lKbEh'
+    'l0zicmQ#u(nf-S5s-39)D+O}femncs*;=(*`Og{tE&8P;8pBHNM84n7UM1yM4tXrM4|eSl*<ECCO;Ut4wKjW#?24{wM+_d$A9`QI'
+    ';`%ZZldgkUvbYX6S4BQog1QpaX*E6)(;|hi#Mj;7J8G>|wWClIt~4uLiK9>>LbMbwu2HBF7v~EW%qY}Eyl4sg&w9FL^y_2$=VYpk'
+    '((;|K?0BEr{|4T^5azl*t~0mNM&yLybtWxc_eiJs)?y4)iK!|au5ftW0vUPZG)pa-(a9ZcTV^GVZi#K?FRsxjv#)teZYYJC1iVj2'
+    '{R0%V+p&!CAT^g2Q1lK0v{;{Y1At#}<)hdc!XF8G(pAt)2J}di6`EIQUWHQSNi$eDW-5tD;ozu5B1NO1l86)zcS<C(Jg#Xl9Zg7e'
+    '<o~4m^chw>=LP%^-d^xIJo}7y3##jzOj-OVMQ@EXUR7zRz^wwe)B|wm?5TTi`O%^z0BkL*(Xe7W$r#y6uh6h+JDr@ZsO$A78EIST'
+    ')frZ8r=8Xc`w{G^MGD_IUB^VKZF>Iwcn-Sj?vp9*0rzTkj;li2$|<naDez^a=<RW&RQnx{=0=(H?8>^~z&_4V8Liq-6FWUvT&LpF'
+    'Ay;0(77t?fV3r~bgF)?goOjY)h+bNn`A1T-h~r^{9gA&-#`-3%CU?(cZk--_K8{UxaB2V2yXOkowR-1yQ#RSX&eHyM(mSZR%&pTy'
+    ';kVgb_muR$DXATk8#%hgC0ZSOyk|J+iDUT$`TPNO;fR@7D5ms|Pa&mBtA9ORd=up5+*L&-PhWVu)jJgzpaIA&w@Rnhg0w>6QvtT9'
+    '#)<N$EWkwt&Nh8-L$=Vp9TF%)h?4+sq0FdU>(D(~gA2KKAaO|KHdGXHh0Jbng;$6T`aj4Yh;T?8AzC1*JEU019YS}x1MvgBK<+@u'
+    '2(jKoFCdFFR1%fZ0f;C?Cdvv6BJLQA8->_bP?%O}HXwyiuC@gor47N|R#2i8^1j{nOTR*^>7Y6+8Yd|aWk#WnHy~CTG=$AYmkYxx'
+    '^amAQ(RdS$H_<rh5G;z6xZs995R%;*%Wf{&O0v+c+S-EnM&Z_w_@>6XN{zZ7mf#pt9>*GwBA0Nb-{@tDGOqL+bxS7VqLeFrC;Bpv'
+    'Bu2O^CIS>IlD0yc%f2*MWFASkq$@@c8WI#FPolS6tq&uKfkX*i9zhHs#?LMH3Z1ASBsVGpL+wGyTp0t1@oR}PuoyB?HF$-n*)s+N'
+    'KO{b+WT!ZSm*)#@tr0X^n3c@zsjbyxW{WdZGB4qf+2YJ}%H<}Am@UeRQj`yfhoR9M=p(bITlJn}=o8Z(rCE2U93?9RgeTmPeTrfH'
+    'oX=>3)o;SG<87b3bj2f|EJczS$uCc`_Z2F+QpuH9Q?4wJ^3OU0w(b#&c8+sqYo43vY^~Zt?!ypTj>Cv+op4ABg$xJiOl->-;RxET'
+    ')aaahWCPr0m!6lv$&H8<`7xg0V#MXfG;!|jR%%#IxY_(@o3_1CVQhu5-#v_7*xT@v`u}?V?)+W0y%7s{D)BmdCbY2G8Okwc>})Kp'
+    '4Yyh|$r~F>>cXwqOeb$6>N>qi-qu)B4sOL}+Nq6j&Q;UuBb$YtT3hGXb>wg)<T<Im59S|6vaAvX>7Pbv`G))k@?&h;!Qu*ID~x?L'
+    '_1F_WwZ9}~K<SEYu@=kGbc?lFj_O;i%`$Z1Vl8GU$2%sD?GP~b25DL1SO}bX4v9PL691YpJ94J?s)-{)E~S*5qT$90z;(u{-U_xW'
+    '*nah3`}d(EDMy<^>RgSi56-!oSs#ycHM1@R=V~MibqzwnTe?;6JLc%-c**YJV+8%UZefv`la=rn42Fvs?9!E9XSyjU9BsS^4lj=j'
+    's&Kf%;a3lbGY^%li^17Pk=DlFoClBA!QRX!*2Uc%CyJJ0ZqFY5d`gJ7n}W6g(-X0M$4c&D)Z=@_dpsp=r+2yXLR2tX!DucR74`gL'
+    'D^^r-S{*uFC+;d_m!Kv4Y*(VW1Rq@w?J8tbA(7p&DHKJ>nmM$czDere&?ew=mg=6TB3uq<<fBn*9uetnCXyDs7Hg|A`74a9FfzLW'
+    'I-7XB<;|Njtu0#Z1uK|GNeE;sR(?E2p|ho3ELuD~N<vk)<cozWe@CBhHMZ1?0>vD2V$|)Oy1uX9G)Ad99dL`omf$pf>=$&RAHH^X'
+    '`eWg^*NCoU??{(Cy2-${(0mn~TR~a{Y0DrDx?WKX6RKQ6*n*~36sL0GV-%X8XStcy$m}!vWB~5$q-D@{gF}N<YqPK1(sB_K^D<K+'
+    'OB0k*@~nj$t3o&{^r^y&qTxjePNJjv2lGc+#%59sQ97+G8*?#GXbG)OUP@{vUs(p_V#v=DTFVW|eG?WPbe~(MZ5e6RlnHPSMfNmK'
+    'Udda??;_m}Z(~1?#`(Aur5_85Y4JX>hO5}h3j8Y7Yn`0X<?d&!+V1+>9ILjx{_e-BEw8&NvTC~-dnE&X(i^xb$ojih`liVX_RpQo'
+    'AH=f%xX&ZYnRq@W1<*n}6_{6GUTLyRe1R9ULf#iVe+kblb2m0STL}-S%NkL+7R>UX^0+VWVvvCh%icIJQXu9l`0ijqXXYCN%>3ZM'
+    'NY6IrHdIBtR9I7CO#;^VPP!%V5^~C=0*dd0TY?}VpIa(s1Wq>8L><~r8b%y)OrD#gBf3}l1NX_4GDGgwYG<;7gbEU(ISAbhJZZV@'
+    'j{Q?#LGpvI{o}Kd8^so84wqZGt-9W@4A)%AZDOA^hZC>dR(WeR)7e*Uo4g&n;1(R3qker)xAdN|q!7YwZzlv9m^jFpOxx3_M)x*R'
+    'lHOrTDOoLorYiWZ;JbqF5PW|cTf8x^5Xv-?VRJ(N4&B<r0VJT#RH*2b<obua91OhRJ&aoh<{Re0-GfQvLV)|GdFU+TKz%9W5R!7~'
+    '(7$OO+7S-K{?KT5+t4TDx<0hY?w;8DhLd*E<vDi8InUk^=j7u9=TFhl6KeQ<Fdf|~a%oGKKwG-Ow9~eWlK7|sb}CU(iHew}uQWsk'
+    '&2Vn(Z^Di{&IPfG(!aC}!^Rj0A>)z)4x4K}Fa?$tf7loUA**0X*@%rbA2JX^B_}4f$@@IpM*4YkB72Wd;+)JsCJAti=5g}z#r(bb'
+    'quEJV6x<Nxq{~Lyq4RKqRm4;U{}udaMNE0f9W9iV>M~d<lF9?;wcAKPUF72L`Yoi#U3n0@ej91gSRRV5&;kd_8$)BbZ8%21zGLoA'
+    'Qyu8f808t^gWPw=oJ;%HARY;l_i0L3nPy6me7x!EWMl=o734-VF3yvN?W;35WkvS-he?U<)1rEkp*p<PUPS+1pPfWh&&N(&8!v&G'
+    'Bmt0<8MXYeNt6{i+0n{oCQ+=UF#}0rO?zfPwbH@-AvKq{|N55uT(XexsHV#XT3)%rz5o>{Qqy*!0fl2446C&4xsZ=rpvYa;z)2L8'
+    'VHweMixfdlkZfoWdJ%lIn}9I-4jdy0Xm?3I(30;EjC82IE`ec}V82W7(d_`)nvfTaZ!KS5KztCE5OW$z=%A)f7lm{n2igF;HrLg`'
+    'g*Gm9aG`?>-8TAxDmWmjG!*<%@u!VHxB&E2WLyA7DovEnQ6UykL`YG&+77@?MWv$_iu1G}S6V9mpq3GeEh(tBq-af+ocO~slmJ`l'
+    ';zAb}y13BoFy1xdVgV@WNd_9q7E6XkO;xxskq{1YARJJeNQQ9Gnl%!?^d?;SKttNDby4l9A!GzfJwfy;DDOnSL!P3*6EzW$6K(u!'
+    'imF6y9!MHO#g!HGENVoFT2B~8j3Ndxs8A%k69omEATuyo{7OaiJL)=Nd@%^5AaJ#!mgdU_1wtGGnyVJk?<g9DfrT7GNhi6LJ9bz0'
+    'GRwK^8VmdhEv(2o=DU{1hss)zq;5GW%@5vM65Ok7<sz2n#8x;>;BsPZKXz?N2yP<}siqfi<{0Ct<IsCB?NMql31Id)I{@BKJS7^U'
+    'k*50wccelaW=bx#7n%`jazXn+DYH&XXgoBt#0>5Vtp+m|Gn64tb=BausKX{}TraByC9REBNS|rFwdwgb!C$)xl~{3AVx<Ng(CD*9'
+    'fTCeh%2=TUb+oLzEv!?5K3cxSmj*QrIvQ9*X*2=|sA@8FHZ0N>)b<vZVyla~Y$!dZQJbW>DV`S03lv4%x+p}}ZL$t03kXzXEH4G9'
+    'CKNhoZM+1zmkNNY$#uqng8*>>Z7tLjYoTyh8*94_rLWB*07Tmw>v<?U#--b|P8`)xl`I5oN=WOCVOztiyVkA|DiGjwU_8_?js$XT'
+    '8pQzNM71^imwHQYg)6Qt;9NsgUkmHKUIjK7AYr`2h->&S?22wg2gVGMyO0%fOc!>AA`h4x(}zR&hGA^8eG$`*fp=PdOygMf-?C1D'
+    '+DwsE>K)G#dSj@L#&g`nn@Tyt;RS4FG~q_uuhEK@-HN*}xq2f)5zc7DJuI<CD{6Kt%|=!e?g7{l8Tk{t-ZMx2^i94Ogrz8n9zXL+'
+    '4@(nUx*{G<J@*=IBR{HUdvYs$t?>0bfUhBYFlG*BSH=r=ZT@Zc6>Bti+(SU=&f7*gjVQ~5@PuqwznSHYsO2=$$>>YFlxCF1Vq9I%'
+    'PE9Uw%ITSp=69p%>e5mOfYJhbHq+2E&D^dqv%<{pAZF%2FUjZ_uWONxlSK$8RvAgh#v-Ki5>|^6?&RjVU68brI?f`~Q*SU@Ruvt)'
+    'RYW!^W#={b*|a21;%a^@tnBj&3twUTyew?YGSbU~$}B^@EaWUN(?S-IX4&hd;i|rEIF3G=q~Pi~XO}+_n&qMg^pg8@GO~KK^CN3z'
+    'qgNPP>6?|l`M1|M_Z)k&bax28P%gO?EmHT6|6E!wWbb-@R7^j5P@!RkhLy%yX`J6BjdOcyS;izakJLS!K8x-Q;r_JkAY3b8xo4dE'
+    't?;zM(+W>3JpC@=>5e{`rpII62HtV~`iJ6h)?#GlRY4%7NSwG>1Y(z`%Bmo?g4oJ{uMGH28}QqPW!d}b8A}iOfa^)rpLyAPC`H}$'
+    'E?4{J6%2k~V~rxm!jCeJfAg26$S97M2+D^@2Q|OV=Ng&PAr`1eLvqNuKu+fmQ{$7?VJs0@*Jn*Bfwhe=rk221XES5gUY|9koO#B6'
+    'U~|-4lCK8gUGw*ObL^Xl8(2J+;sX{JtAK+_h<tB_$P-TNB-ZBasaST8ITPS%cp;~(;~MTcms;VFbXvvfq9JE<sfd=hL8VxO%{7}-'
+    '3pTfQ|JubGREsvp4vnc}+S74;yk{8w)OauNOcsz|MAV|41n-8RCS3=$6dy;p!75mx!sqWfKL454(+gLxIY;>Vy=V*&w6PpIeIgha'
+    'qrF5ePek5g)N|8Ti_`Ap=e%8*db)ng06MmJCiSsB+D%QYh5B1ugNxg|6VI!7oe0n$B9IK2K?79~LxqyxTP^l6*A>3a_T%GqfiaU@'
+    'Q7p_PSPcF$$rVMsEP@#zw{7Wt&g$A<QVW93W?`lu)332wF_%FCNn}&>!k~#N!k_}X?>E?Csd||;&V-fs3`Uz+zDU>{oMB`{O9r`O'
+    'WRfb(xZqZdPy!is1u{t$v0N}KL`d<okeIzeeaF#v9etEmC?Po8<Q0uRMEY&Qn1w@5(p8UC`cbE#xoS_p0=4hG9}<}@-}6nZu)Yyd'
+    '<lF@JB7lZ&#aZjq`Mr47wB-t3zSjJ-A*;8i6lrhm*3=@cb=L1)yFhzN@ps3`sddxZb`1Sy+Oa53kaFAAThF{ysrN<BsCc5(8y>Zk'
+    '#MIv9%Jo=5^7r2L=%&H=1POxX5BvlrY2L)d+tc;Nln2uE!<5_8^}yr@e0^_h=oa!I+s<S<O3%UknB8*kxx3qE{w@cy;gc%)BzolN'
+    'Iun(y3Zf|<yGX;;&T|DX-*0&N4Hp@D;vva$a0%a>16snjX97$3<{YpRy4?qro<17cqxz1Sn$`UUsXFg_rBQ_qiT|8MgCDOj9qFo>'
+    'mdQQTP~{M-kfcHqtjI4oO6{0s^)aoi9C)($NDfq4d?*uJ79YuhFbfX_%F96S+xw(N^rqG%b!YL2cPtM*oO$k@e2JPw*IioD6{3}*'
+    'vV@zf_8BXr`Mx7fG-G21#>6u(W}r(ngJK4*#4{mgAWAf&p}>;qXgtL+3d1qejsgQlUcjyH7NzlHexI>EaYDfIRW#J=M@&?D8$^>a'
+    'CERRvhNA+M?>C_QMabsaDTH<&P>DZ~16bmZWP(flfgAu6d&CEsiDT$v6rAem<D01|2TnKw^#Qb(JBTDb=am15NjRQ=K)0PnLFR@_'
+    'l*}a%O>yZ)TdsE6D#)oIhnFgA=eJpQ=dzXJ59EQI*dy7H6MG;J<U}8FA%`%>9PU}hkQOw@UjAZg7^88$Z{9LT*nZy~L{R7v5&K$f'
+    '<RDzhRdG<siJh*8Y(Tj&1Shbn0>|(F1m(XQORqC&=^B$Jc$p4|y2DW7^BS(^#M^!U@0o}<JrO8}2LB2L3#Fu<b4(UW5B_(l)wp<p'
+    'E49|ghI7lP>!ZGxzbf2|FIgA+nsZ@&#8tt)+*luQM%Isf__U?#AS4kXFHu&M=g&mzTS2S@pT>G7_VvJ_sDg!hUio^F@ce&$@PE9n'
+    'ImSe%;d93Ip52dl&px9^2!@Fg*VhtB6ds4G7F=_mrI&C84@WxkM=oCbaQ2kh{4#tz0b>*{q;MQfchR89$D_{4!f4Q)U7AgGD?WEV'
+    '7q!tjwF5pqVS;D$p7}h)VLTD|J4EXe(~{m=oGej(7heO-aMYJe81wvn!???e=-t5F+p~L)J~4ZBTb~S~Lw_=VC@gsFqa4p(a9quE'
+    '&SequBfJ^Vkp2lYmh>pJk~_>m&)yx^?VURNHDl>B{^~AC4D1=^^H=T~d>S-<g`St}9cco`DV~os{vY#q=kN0DffMD>%e#T$dBK#P'
+    '@bo;MKSZ67M$)(zAR#7n1Klz$YdS`9IqI5a?nI{azY%#9Qhvq{VZpLx<!d)Tbe~1H-omphEKQk@82#s`QWM-5mN_xU!zdHaFjYN!'
+    'PISrR;0Nyg$vCz!a)kS6O5yiO6MO2I2EWvObKJKh&HjP6&O);kaEoK3hyDxo2%!5v5d?Dbp{Qa`8wd5D>%B<Kz<<oXsY$cn@uAh{'
+    '{=_v7YSRC}ojDuOf+59x9ZW~0O)?z&Un5blf1Kav%&i<4z=-_RFBKbc!@bFr7>_63*M5|%sGKbU0bJ-E8ythSKQPC8u>-b$oj<~g'
+    '$7$TBG~4cnU(@yf{CAFT`-%5lAs9=PCgma<*Sa0^%h|EGLqW&>Oh|Hq*TJEJConF8EtnthgZwV8@`D-6?=@8uNQU%0yN)>|Sz%db'
+    'Jdp59;-A)h2*mib93TETV+aT@0^|XD1GJ<|9<9{b(70GDCfdXRZQIU>R_J6<*Xv``x<xa2yk|%AY<?-l<(hE)oUp?5-1WsU%a@59'
+    't=Gvw(xvN6PP)$I@<{`l(_m`HvK?K#G<^~ozrUbS5k`I-+JX<((N#PuUK<`w87>-r;Y1=WF6Nyh1~6~-%)Nm=A^<|`+m>zjEhvpU'
+    '#x%0FKXZ-KGm#iYoV)xwESfHR&q`PEZ2J4#a&^H1?@)EM6H$H1uq-{y+ox_&*8AZ|`zyh%sjR5p0$g+%3T*8gB;Wz<dc9{E&duly'
+    'KNUWIVx0i)*getD;1{s*Iw%0!b?FLIh%obMELPWNsleE@1*fJyv}qoVjNVO4kFLc>?9M#l(+I$yyUZwS{K62pEsXxzk<YcDCjFyF'
+    'EylH*gEl;fg*o2Q9b=!~PrWxVZ|RnUqp<p}5mz?P*&70J#<G*Jl;p_+rX8!faMdMPldkv_rAxa;=KC+sx}{IxSmBjBut&x?s>%J{'
+    'jgn)tL}V0Vu^7`kuDWD+6~F0{$*Y89&fOhnI-WpHwMVR-9N5#S!iz08f?*E$37v*PCEt%1Q?^|Vk;8ocUra8-ZGmxA<co1g6kOjV'
+    'RT7zwCIfu}Dcu`@@w#Q-iixx*uHlE-T%$q8e<fBlapnDBl>b3clx`43$nV|&yi0F^V(Bx(ue^y9-851Y#~#Pj{NIM_dy>lGS>M!!'
+    'd*VDgo3KZL!RM2d-VTx62*8qMIwd)|<JiNx*tsAO-M1a9AL|0qVi^EVy)#tDkoPYbO^*3oDNL70j*@FkUb;%;S@Zi*Kz>8Gh~uK3'
+    '!L_GbdOupn>T^DaddB9Bu(Np=`Yb>doJaL6u6JAlxdlonZbtRZ>uud3l?zM_4eT{XkVCk37@o<XMj+p9n$n=+h1&+_$e0dzdt1=i'
+    '&=86kobg28*AK?^iEbG&6k#XDbD)VN6lfMHFW7U0Yzgj;{B02qBxXxA0!R@5yRmcw)N>E-LeM}k$UU2k3g6P!Nk5Cc_fL54zAFwQ'
+    'f53A5!)X07dfYd(#p4@UaLnG+85<BJ)99%}7JoQJ$bJddyT0PcaUgayhKebW3;~7Q!x!7Y2nKJ5G<t9Bh^w)IFOD5`1o7C14vC)='
+    '9rm1@v9b}%^=Vn&Xub)8_;SsjY;wvD3<ApfnE1B{WW=e;aa2lkvL`Mza_no$(Sd!Fh|sjW?ottFH^*6QuR9?uS`c;1(08H(?$-5V'
+    'P(2oQ$uS5=>fO_$(pz{m_cZv#_4=|x7w8XQWN1uC5p?zjByz@!ZorrX2=noF<jK<IEHgKCxD+eu3EIx?)ToneG@=`BtS8LA@l-`|'
+    ';zA_*CUB*B`v-3Ks|f3Yu7nDPOjo)t=$0{}dyd)T<uulJAd$x7n9louc{D|?8Mcx|9HSpWiJ;0@u9<g06D#UE(Ig=yXl@Ly_Ta9X'
+    '_<kUqA;Blp*om4)hXh+6xZ4Y!LkQyGzN^K$Ta7rsf?53}>LYrGTk(BFm(dF8aA;*?J#z?!2{58C@tH_w%sy@|QT&*s*eO>neja@f'
+    '*9d~I^Wz(t?_*Mw`k3v)eK9g4M(`gHXbZ~6jOmA-8#&72b<n`fzV6dlSA~yQgTX{6TVdDeAF!IEN2{5*Ihz1vY;E8$m2iL^#m~y$'
+    '5L8&n(MK!uDz~`w_R3R()nLxmG;z$EMqHCP=fhpD&UTNFf!z*z;XMo(!NY6HXEJB%!Y|Rc>%`KY?!*N1xyb!}C*+`j8qQg{sk`F*'
+    '+A;i`@aEj{IVH-H@K?NUOFtSDk~ot!oF})4o^FmXY(2-`AI0{$f@5>f`0XS5z?Z#0_Merm@Ux|_D6%alNUaM|>#90^!`O@NlLDYV'
+    '6v1D-pg{O5-gksp@srp51hk~fpyg>fuY=YGfQkd}Ne4d|i>=;$+uCvTp&9ia{+2yrAI;z8SAL3@?eiKu5Ml36?midKi})FG`g($u'
+    'dXG;so_ICc!li`SJ$lM6gr~%=h@o>QA<w?3f+cpVg@``mohA$~?{&h~!KmXc?ULXf)o+=!a%?N=^TWG&<nBCjyzdKdB)zV_frq6Z'
+    'yAQ`4E21OE?DgOboL=~iuwVQGo;9x=Jx|eN%yj=9dDiaJ@V=4&+?@Th><PQQV&321GZ*I^7IY|j_*fjq_xko09+WQaF8F>w<rjX0'
+    'Qx>9MzC||wIQC-k0#Cwyot+kWH8yF)qx!_&(|@_(jTQU@4)3}tRiF89g`bmd@N>!DuDJfhS^L;!9bqqan?T2jK8h`dKZzT7$_Bc!'
+    'cVm<TY6%k}G%e2DM6WNrX)lt(9@5-<#+o?q5WJvKIf=jd1pW|*we7?h{4}5@-t`lHEq4NQ|GNKJ@_?Ot`wT#rW{zR9r_NA^vpy=A'
+    'vB`7FevlBl-3V?@Zhav>FUCORy6`gX5H(U76WRD9OD9)z6oCbIlR3L4=tyZC{?0`$A(6de<tIWdl5hlj_BGxhe9KQgm$+CwAHh`-'
+    '%M+Q=D}Cxrhosj>jrizta1)=M2e0-Lo+8aXZn)=rw+l>=nfpsp6?JP8QDXnd!r2?qBN1>IGSV;OG2#M`C9@IRJBo1OUt?U*t)XE?'
+    'R3v_Hr(s9n8{(#n#TQMmDb$$QY6OOPAS@D;ydSO@n!=+qu={o#C%#~WKab+XHUG{P-cF=VeY`iI@g14dNQl61sB7;EY<0KJ{Xx1E'
+    'dLq*LZ-oZ!CVpXcE<h`(c~K;9IdLa(kfERey6;$1+cCz7Z>UclJ<j!CSP43J^8q~IC3DwXt@lKrMX=4`lahYql3G+fh>=r~L*axy'
+    '`*-NgwvZa30Miq57Y+gAAddgDuUwhO@cI?|d7lNMV3)(GesGYv`Mo?F_^~Ib)Gc+{Oc)^$YCOO;>z<)I5xwSLIScrEBC^dpk#HV5'
+    'Ldj<uA4Y59{-aM&dWQ+F5JJ=0%7ksp9Fj?HkBoR^&7rr$MU45t_LhHlW_(~x3@jW1r%}6Yk*fr0HZcC#-Zi5BT@gdaV;0IX`KEhk'
+    'grkJ;y*#5aF!Wmoa4Yt1!dDl~2Zt#_GF?~?^g6Kx8w!%cn?0I82-qT0@GbUk!gtrtoQ4t9$(n9GdxW*;=-8ARK^yMX^`6;}#~q$|'
+    '>o}Gl&)xDDn}v71ug`gpM@Y6%cv{eu^pD(>bO}vm4S2p8xm+LBEn}oF%AKPqpuZt*E51UC3_6Y)?e%qzkGh~Vly+TK>au#_SN|Vh'
+    'e+PO'
 )
 ART=(
     'iBL{Q4GJ0x0000DNk~Le000Pl0008i2m$~A0Q_$t1^@t6d1GNhSO5T3d1`fSVgLXD9%^-MWMeXLVE_>T5P$#xssK2faRXyAaA5!d098|Jb!}n*002j7b!}v0GHqc15daW?00620IGb?;b#iVxV={1IIx#phWnwdAVl851V=*l>H8V0TVPi8jEoEjoWHC87VK+56WB>pF'
@@ -15597,6 +15611,7 @@ ART=(
 
 # Публичная разметка карты и иллюстрации для локального просмотра: https://silverpalacegame.wiki/
 CARTO=zlib.decompress(base64.b64decode(b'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'))
+COSTS=zlib.decompress(base64.b64decode(b'eNrtfduS20ay4K8wOsKxs2GKi7pX+U0Xy57Y8YyPpXP84NAD1U11M8wmtSRbsnbC37EftD928lIFFIACCEiKPbET3U8EUNe8Z1ZW9j+vTufN+9PVd7/9JqqqWkpdvVn+JjT8VPzTw09NP6WEn0bSTws/Lf1U2M3xT+zm+Sd2C/RTYzccHH4bbCwk/9YGfiv+HfC9pvZW4Xuex+IwwtL0TuJ7x78dvvf02wt8Hyz9xnXJin6HCt5LWD/uooqb4wecTfLyBW1Q8lBC4riq4geFgylpGSKGQMKjGYKP49Gswgfeq3C4WS34wQt8YDhKWgH0Z0jipIZHk4aAKbiZx6FtBCJCaum4GQIXoCtoOYoA43nVKuAAwVQMbU3g5n1rw8DnhqZK4KcnyU88vNH8xHDEJSFyGPHG8xPv0fIomoFpeRTtaRTLoxhFo1gexfDslkexikZxTAqe1+KsM4RQ/uYNfYv4rQjxgRHheb5gaT6vsJ+sBI3ijSH0M+14IhhZBR4lEAUIFWmD+gnXUAeTBz8qGkdHoqgcfTU8pRAVfbUm0g9tWToeWAhHXz3TuJDMVSGSlCQykoGhJSSBRFXMPkIJIjJheChGF1IhPyp+jI0ZRcoxioSh/alIH4LRonycyBK0iVDokebVlYpES4vUIi7SaX50PJSj7WuikzfLq/vDefthc/XdP68USg2mNqISZmfEH75zjBHEQIJxki7IsJIXRrwjEoctAfC0Plp7Yptl5BPsFsUPdjPUFiG6hM23hZJE9Fpav0RmZ1ZVKBEcLVERZ9EaFcob5kvaOHOA5o3xb5JCwiSuATYxiUuQSRJXEFNELliikGgkGMOF+vICHPVlPmfGYO5CymykFkEqYlhICV9sYMpRREcMLgVcAIIqgpHgqB1ThYE+imcUlsAaeGjkOERqXzYhuS91cAxz3IqJsgmJeWlUS4RxM2IYw3JaksA3XvADgt+EgqQjuWkZ+aqKWiSiifDEiBKCZCCLPSTkpWMqVpJxGPGJGHeemykc2oXAD0iEXkQNxSqKm+mAX1RIqCfc0wNtO7Dk0LRTUUnHdMES1QqWr4TGKGM0cYoQTNuaRLkQTJE6MBExyoxgMpKBaYpGiRqpI1+5pWa8W5bumuFpSUMJw9uxTKaG+aIje5n0LPOn5ZXZqG9JfQjLPOIqJlgEHnC7Rh7nWbr8jD9tw8RVklnLKAkRITwDbnoZKUUyCRFp4E/XtSEk4ZHxQ+ihn0iTnvGJBBUUo8kglugnGQ0VLVLTelkoRdZlpYZLjsZHi115f6HHop61EG1cV6xniEVJk7AiIYMjSrBKkoxjpiQ4yihwiZ5k5EOSaTJKZoUUrWRkV9y8slGEI7B1lMkeYaE1A64iu4JlB+gwssqY24jwDU+aWI/hbpGnLKOmzW2EycRgxOLOMVOiPgI2MowMSZzDX2ihPvYhRvYRfY6kKU+qCGoh9gm4hcBkoFn7V1HsGtyqiDaitpaeBCOW9CkBkNCpIj6Zp8j0E45bhkBPTBCG6ThKUiOYw1TkNzI9JaO8a88I5jDBPCVZlPMT7RQoRba4SDDfGOYbtmCYox0jzGnWiCFKfqYrJj7nyfT1/C1UibboiW1TyTQQiNulZAgGskFBCtMeAtGtVCwzA1Ooigq8YlLUiXFpbVKzTgKlTwOZKpKtpZGMZv43yP/UPRJyVXN95iOQxqi6+jrSYkczZ+qY5LftKl6CMW+5xckEp4hOlp46mh2ohGUyVJciCU6Wmz2FTLhgAOeK19MuWU1Ero7wivCJSpgA4PuMTFpCVb7gOjCkolEnSULqZOegoRNZHIlZM4fKShEcGZBs40SDiGCC1h7BlewclrKSKMmyKmpzNUOa4asMcSjjaILW8y2tV32m1rMtrecva72IPUafZB0Y+U4xF0ZBriNuuSVTg2FhZJNkZ23JTqOV0S5jPRf9zBBYB/pEFkwX7HFQy2ize8MuJhOTZ70AW2J+JeqIKiOwYyBNVBREX4pnD5HCQmJJzZojmn2GeTCay2yeIZ3xIzcOKtIdqTgZGMTgwRKBRR+I/Dm0sJmHkE3oMRIwm0NgSEU9TmtUyRlGfw8eVfSaNZvlZEC++XN59fa4Wf9+QkfgZnPeXLNX8Bv8CfYg9FIQUSEpV2KpWGbI+PBmGf2arL3M2xtur+r2yVfMOui8QzR/6+5vlqTn2j18q0ecQ9c9bL+HaK1Ktrp46BIK+6haG49dTD0LUTmJ13fb4/nu0AKbycGmcrDpIthMDjaVg02XwWZysKkW2HQZbCYHm2qBTZfBZlpgUy2w6TLYTAtsqgU23QHbeveuBTMxCLMyqYlBmA2QmhiG2QCpiWGYDZCaGIHZAKmJEZh1Se32uL2/b0FN5VDTOdRkEWoqh5rOoSbLUFM51HQLarIMNZVDTbegJstQUy2o6RbUZBlqqgU13YKa7EBtdzhu98NQkznU1GWoyRxqagLUZAtqagLUZAtqagrUZAtqagrUZAtqqsufx9vDqQU1OUhrpgg1OUhrpgw1OUxrpgw1OUxrpgw1OUJrpgw1OUJrpgO1t5v9+W59Pwy3CZJNzpVscrZkk7Mlm5wv2eQMyXa9fn9eb/dPfl+/PRzuh5WpnKlM5VxlKmcrUzlfmcr5ylSOKtPT79v978NQm6AYzFzFYGYrBjNbMZj5isHMUAzXh+PNZrddD9shE3SDmKsbxGzdIGbrBjFfN4gZuuH0cFrvhx2FCRavnmvx6tkWr55t8er5Fq+eYfG+23w6PQJtJtBuH647DGpnmiF2rhliZ5shdrYZYuebIXaGGXK93d9sjpvdbkS2iZk+lpjrY4nZPpaY72OJ+T6WuOBjrc8dipMz+VTO5VM5m0/lbD6V8/lUzuDT4+aPYRdrAqmpuaSmZpOamk1qaj6pqRmkdtzcPDkeTpthHp1guIm5hpuYbbiJ2YabmG+4iTmG2yfwsrbrJ9vtRM0gZ2oGOVszyNmaQc7XDHK+ZuiC7v5wvF3v2yTnZsLNzYWbmw03Nxtubj7c3Ay4nbf7027zaZjeJrgKdq6rYGe7Cna2q2Dnuwp2sqvwJ7mmu135iEHjITiLd8wBi1PEtziMM1XrbSQvXXVfY2NZdV5HTS0ISChW2/CKbUyvTXdW3R5HQhvdb6O7bShfq93G5m2yQSuamNLp+icKRFEFKMkilGQZSrIMJTkBSnIClOQEKMkJUJIzoJQdIDwSUhlErfMCjSe/BSDZIpBsGUi2DCTbAZIsAMl2gCQLQLIdIMkCkGwHSLIAJNsBkhwBUut44JHZBpgtPw14pKQykDrBf1LUBTCpIphUGUyqDCY1gZbUBFpSE2hJTaAlNYOWyrF+Mh8K0DJFaJkytEwZWmYCUZkJRGUmEJWZQFRmBlG1QvuPJDVAUp1IPpmvBTjpIpx0GU66DCc9gZj0BGLSE4hJTyAmPYeY8sD9o64bML+zOP0jjAYsyzws/yi6B6RSLwr/KL+HHJU86P7IdGUoZTH2R493CETtkPqjaBoQTb0I+qNTV4ZUJ2D+aFmWwdSJjz+K8BKY/kxXb5/Vefc/bo4H1ZHqOm65Lah1+0QhymBcjiiJ5oJU59NnJXuvsbX2EZO4It1ZkY0Abq8I34aC5nizFKb32pZ0iKZdaV8Q92/oclu9ItNZER5M9JUZvhVyGjTonJ0HKUxude91qM9CYE0/PKyPN9v1XnUovoc7WcSdLONOllcry7iTPdylVenOqnr4k0X8yTL+ZBl/sow/2cNfWpXprKqHQ1nG4TBUijiUZRzKHg7/8XDerT+qjnHew6AqYlCVMajKa1VlDKoeBnlNurOmHv5UEX+qjD9Vxp8q40/18MdrMp019bCnytgbhkgRe6qMPdXD3n9sr8/be9VRzD3s6SL2dBl7urxWXcae7mGP16Q7a+phTxexp8vY02Xs6TL2dA97vCbTWVMPe7qMvWGIFLGny9jTPey9Wn/YHh6OqmOo99BniugzZfSZ8mJNGX2mh764KN1ZVA9/pog/U8afKePPlPFneviLizKdRfUQaMoIHIZJEYGmjEDTQ+Cv2/N+czqpjv/QQ6AtItCWEWjLi7VlBNoeAuOidGdRPQTaIgJtGYG2jEBbRqDtITAuynQW1UOgLSNwGCZFBNoyAm0HgWCK7tf3G7JBk6l69d3V64/b/eLp8XazPy9enY/r/c3papkaCGjw/YfN8e3Dcb/d3y6e363B6v94ON40bSS2uX97/HRYwEjrxbPD+bzb0He23OA72nP/7bT46/4EXsP1ufkoWx+3t3fZN9V8+2H9sIdBs4+6+fi3ze36+lP8JHnCZID0J5U8abtBNrHkibPvncklT541aC1A8QJYg/anVzx9/jmbXPHk9dfO1Iqnrj+3JtY8MQv//sSaJ84/ZxNrnrj+2plY88T159bEhieOUqs/s+GZW9+zqQ1P3XzuzG147uZ7a3LLk0eO609uefLW92xyy5M3nzuTW568+Z5NzkmM8PUXTHJ6t93cLH6EoZ+83ty/Xzw/7K+BpY7r86ZpLFuNocnNZn+CFuXWqtf6gZKpyq11q/WL9fH3+/X5vDmWW5t26831+lO5oW01/P502kCjclPXavpyczw+3B66TWNGMDR9fny42Sx+2pzXuyfPdofDDW4S6LppheD66x72sF/8tN7eLP4O4mvxen3btEAQPTseft/sF6+2t/v1bgEL2ACMjk0b4pjdTZRdzXsEwYv1/foW5v358JEgdYxrVHGNMPv6+jy4SBUX+Y9377bXW5i9sEwVlxmHKi5TxWX+tD6dnvx8PACiN+0Fq7jgV3eH4/nJ8+3x+mF7Liy8Jsn1cRi2iRSf3nxY73GmwrITAb56v6GdFded6O7vm4+7T09eHo63nWUnUnt+uH8PTLXprddUSUFsj7DO+8E1m8Q+h09lOJu44OcPp/PhfnuC3sU1m7jmp0ck1C6cTVowjdJebsrwRuF/2AHrgqp7uL1b/LQ9ocQ4ZG0io3+63q3f7jaLX+8AWSdQrU0LXOr37+8295sjLPH7HfDNMTF6Phsu9fl6T2x0dwU6fLf5sOllV4JGR1vD4R09uVRoo1zJiupDKhuwsMdSKIpRWe2XQrulcGhgXCluFAK89XYppaPSJc5jmT0siEflpKiRtNJhPT2sLcElYbCBW6pYc4YaKWkcllBZai25bAm0h1c6OGxkuZGHqVQwsRicFhaXbcFepDU5aqSNgLfwxRpH9UqgvQ526QTaa1eeGhmhYRRlls4asnBSImUCiME9wYIygGjrliZgIRquqAZDGqz11oBDCi2WAQu6SardAk9CiKW0OoOGh+UJJZaKGimBjwBXxY0iNLQPWJ9kqYWiMkv46BVsSzfQgO3j9Siw+KiR1hbsZBGWxubQ8Mph5RGsw0Y1WfDRAHC4UYSGEXIpYTcOGiE0KGEygsIGWCtlPGe0gfvUsA2KZVrcgsSSRz4nDQOkYQSWyyLSgC0Lh5j3GTCMwy14mEBwOUygH5ws+AwYIlABxiVglkpT4bZhUabyOWlUSD8Sdk+Z1pWn+p2wbZcBQyNOHQCDy1LZABAG0nfSZcAA4YOFeagsGQIjpkYmyiAodyjDw2o8FpwiygBEwbaElTllWIkQi4W7cAuiCrArkVOGxps3AZyHQJShkTIAGNwoAsPAFhDxmht5aTAZfIkFcRrKQKoA3iQQUfktpElD5ZkyyoB1SmABS40MsTHWFzIhpwyAu3RYw8kRMGIK5CNtMG3EZMdEG7jErtQw4BFS+TEuthlA5GAhopw2gJ5gNkkcKjXIT/CQYFc2A4bzHiUxlgulkm4eaSNgfdBcahgcOoDUsCQ1jCThDHvJpYZEsFqQGj6WeoI1SyrN1wDDAQwlkKMVgaurwcYAZ9bJDBhAc0uU+E4KLhGUkhofqYOpo5u+mGlbXGpX2wbVUraiqGyJxGplK5wqKVuMgWTKFmVKT9lKW+XKVnpTUrZgAGTKFrHXV7bKyVzZqqKy1bCupGxjomICB8BCAmWrnGtArFmUhp4r1sKIqBAzKpGIJ8EFuKj8nBNkrkiXQwPHRpUH+CW2AWNBGI2nexk0FGpXqo9qYrFlEJ5iCZvJ2KbSpNeXRgYqWweCE+FqGPgRGhZkLslQJblEIZIf2CfeZtBQoH7R/nHAA0QldUbiI9/Ei0Cce/iocckypRzDBAvEJ9qOGSwMbMvgnbZYVxAoC69z5bwiK4AFXps0VJdXUHE/tANzWASkKWDfSnG1Ro1n7ECFKocFsgoYwVwkDhjHMeeYFiw8wkKTOEFYBKrLjdWDM1gELHwsPVjUhqoDekCVBlWpc7sUqAYrty9tkGyKcS7ho5FOciPLGUySA2AFNKxsBhEU7MAnsH7BxexRSIAY9Llq8WiUoA3CUkEolApUZzADirYoXvGiMpGRI8YBNIscKBX6cSjvbeCistAIiBYQnIkO1G8aoeAJcgEIEkQNlrbMgCJhETog8pmMMB0E6BOw3gAFK8QCLO3SCxGNdU4PTADxui9KQRPBsABkrqQeVS3XO0+iFDAgWDRyGeOoakMuPYCgWdVqgocXnihaVzIXpahqkWOM5bq6Hv/9AJFDAw8HVKRIXNBWK4XyGWuo6gwe0GqJWs46EjEIQ/SFncqIRAdQLOgSAzESPCgRMAHDoXvdpg4l8OY6sIAiTWs83nZXWKo8hwbCJ6DsskQdHlkXaCHkLGMkKztgC6IO4AYZEBo2h4ZEyyQsU6XSIGlLaItm0JDIU/DWEfMFdOBRNKhcliqFFVM16FbNQgaoCc0ELXJoKIwVoPFgIzRSzl9meyCbd20Pr3PbQ+CV4b7xoUzL+AB9VDA+0IhqjA+Ug33jA/rnxgdZZn3jA2zwzPhQCKCe8YGwzYwPhbKzZ3yALdgYH1l23yNMbEy8inl8mVunqr5b52Xu1glUmD2/DqRNy7ED47Pg2HmRO3YkU3qOHZpzmWMnjSo5dl7kjp1CxdNz7JB1MscODJyCYwfmXe3Y1Rl7mYGqVd9AFcK3LFRTtFAJubWFKgFIBQsVV5BZqCgnehaqUjK3UBWo1r6FqhEEjYWqgf76FqqGKTML1YBx1LdQDRAcW6h4Inq42YxeVacEQSpPvLx6+vp/Lr4VK/vNVTv7ms666V+hVEONONmSK3yPNNJ0Fkzl+Adbcd2UVpYjl6TWI116yZOSiv7Dmq9+OK4/bM/r0+LFTz8snh32D6fFt7LbX/f6U/1o4Lhp/fuJmfTPJ+y0+XV7yzIdgYPJPbF/OekTjPOJ/XU72fMNetPYH+Z//stfXy9+wVO8b1UX8Lq9cSoRQegFEu53HCoEcIEG5RQalFNoUE6iQTmfBuUFGvz33Xl7Twehd+vj7WbxPR2obfbXnwA23XFGaHHWOCM0OWOcUdqcNc4Ijc4aZ4RWf9ysd5jHkch8pbudR+i12LlYluFfX2j+9Xa//WyJebnzCGle6jxKj5c7jxDh5c4jlPfL5nTYryl3AMXeTFFZ7j1Q7yKnvh9/7mLW9oiv2KZDewNt2qRXbNSiPNmhvIEevRsh8yWl7dCg/ExJOXBJZ7aktB3KlJ8pKUcuBM2SlP1LQx1J+XOhvem2z4RjbD9QXiSnSboKsvj+j/e7w/a8+BYs4RFVPt64Q6WXGrfJdbz1qMS81HVEcnJXlCKgQfwM3T7ecURijnUclZbjHUck5XjHESn58mF3v9nnMnaOgi73Hqjl8iglH6XkF0vJF9+/nCcm6w6DxXMu2I5qiu2optiOapLtqObbjuqSw71bA6wHLSl1yd+e0H3M3b7YfdzbntB9zNme0P2zrUj1uVbkaH2iiarbzFHdZo7qNrNUt7kgTC91HZGqg2rNXBCj4x1H5OZYx1FBOd5xRDKOdxwRhb+sb7br8/YwpLzNBck41H+gINS/vpicqqPUV4oJqa8UE1JfKSakvlJM6JJM7Xo6l6Ro5ukMFOGaKDH1HImp50hMPUti6s+XmPpzJab+XImpP1di6s+VmPpzJaa+IDF78STd7TwiLoudB+qdPcbPH+PnXyd+TqhRM1zyukO5ylxOmeQaXaLMcqMOZQ41alNmudUoZQ51eaTM/3LK7Hnilygz98RLtf0uCE0zRWiaKULTTBKal9yaoS5fIUhkvlKQyHylIJH5SkEi85WCRJc8o57QvOQK5UJzsKLiv74DNHrepr7kjFF9yRmj+pIzRvUlZ4zqczMx1GdkYhQLVI4HzeWEoLmcEDSXU4Lml3T1QI9HVf1fn4Tx8zxNnTnc/Xqg//qpFv1TrTm5FhN6j5Dgxd6jhDeh9wi5Tej9/z7fYqDa6rhcNBPkopkgF80UuWhmHyY+2on/CnbiUHnbCwLSThGQdoqAtJMEpJ3vxzwedv9/nxJULik8LjX1BKmpJ0hNPUVq6tlSU38lqtRfiSr1V6JK/ZWoUn8lqtRzUzD0jBSMcg3nx2S1x2S1KcHw3dv156aqlfriFaX369MpVjRq38gp/AOE/LJEof54nZde6trkDRfq4GcZnMVx62y6Ut88q6nw7z9KuSaFf1qQnfkXB8kPXgsl6rNjsNIO6pOI0scmGFxaVyceV1pcFjkpjZ982BJaWu5Fcfq2mVdCQK5rS6DJZV5/fVTIYfPuXa/A1iv8r6bY6erHw+5mwY/L365E0KsKFOPySlr4JfGX8m4VWMT+dvXzcXM6cfuFOJ2fnM7H7e8bJH7sLt3Ke+rDXZZXxqycLvSV+5tOXx1WmrpYt5IafwRPHNztqo7drsrjUhf/9/8sJE4pVk7VT87Gn29QRTxbn7bXi6fn8/qa6PGqvwcRVoH2DZsRtJew8iKuo79sIVfW1bMJWnt6kmalVD09LrS3dOlXwcVZNE1nAHRpOn2+67Q3qwpm+3YhqpXQ+EOZlQ4EtlWgD2rl6If2K0m4wKYK38hqJamzq1YhIcX0pnB2VWnuqFba0C8jV1Va1M8Px9MD6B6GYo0Du5K0fsCjJApycqUS/l4cbm6x0OIDFkAksPmVEAwaXBBB7dtFWFlGl0Lo6ZVVdRNAgon7E7puA7OKULcReqU9NQorFdvwktfH46d8esQtLRIGCLRFo1cyxNWyEXNT3GGambeZnniv3RmpF42u3coSUdlA+KY23/+xuX44N1SsZcSPqrCLNQQNwGQFBIh9PawRXxgchAk6GV5EzMwf2XBMIkAJ3jcLh3EZStauTP3aeoUsi5B2K1dvBaZ4vQaxcb3eLZ6eTuuH3bk/lRQrz/xncDq7ckTSEtAZ6tdWRRBolfCKr4PC1eBMrYJ3gwIK+E3rRJPMOhIoxdm+pKClhZUh9gAgMlkC8ISJjZuxF/E+GM2B68f1/bT+Y4G+AnAODIMzIY+2v3jgSOR1tTK6/UkDjbswNNHiHx82x8Xr7f0Gp/xLhYtqdQdRou1/x1cCx4cWsjM1cLppNVDtBkqvQvp+gVgEDMZiRFhPrI78Z1eewDqJCARTGUy7cr5GL4hAwUgyRAxAvIl/DS9RmqgwHBGrWxlTfzawJ/nNdNENKos3EdKsnn4MyG6P4g1BDTKcRaVY8QsXlyWiVEVJnoimL8RRJnFz0H+BtWcjTfpCnAiDhoXl+QgdQ7wOqkzpCBBDazEWlciQsK5HqDvm7e3M9mXRDuzFu1Jq5V2U8TXD9UQ7SAOhI/AdSz9J4BwQxaOjT5GjT+/fP5wx23S/eLX++N3i1cPxlmj19eb6br/9Xw/EYqaifkDdZGWEQIK/JIhBZvjQyOGqI4ZBgDCp1mK4KU45zGGgfC2zhRCIebkyiUB181pBK9aiAtFTv9fAyn6IEV4xhkVGjkyNgGIXqTEkaoyNZd24ikqAzBdSgrX5UmG3zHyJfVU2kcs6A7pF09mhQMk6D9BWFU0tmWytkGwGEJQ3bx/OZ8I+WqW1BkPdXeutZEdExRspq7HmInv5JGbq8Z8ezzvSFbQrloI0kmPGj6YbPoF0jJBwYxaCXilb9zGkTuNDDRo3nax7nCIMslGGnQz4QDja5+DusaVJWtejvbKypn4AqReNVl/mB2ggfM0QEvwBJXKO0EDNwuQsgeC9vt7egPsIfPhie7rmuNA8QOF/j6jtgOeH/QmXhTXDX90dzida2qryDZZWvhmoJpK4nFc7WA11ZBVvRDSjo7rhASoW/631KdSHyLICtUu2tss60ZLF4QOKewS0EtGTapVwbfbYNuAY6hHBIEN14+NYiYqxz5py0dbJBn2q2qCu+VkxxXidc87Lw/XDCS2Tl0esRZ1WEb0hE9WFw16XzAlD0VWsZrKSyZMQeoYil9EqF4kxkIP9oCJ36KHVcqiq/QYyE3GEcR/MJp1raHOwWYkyf0h9e/SPEhhhttCAGMRG5XKgFjR2hjrCgmrcR924PEPacnStfTcL1EjIYaEz8S5XmXM8LKFF9MtBLbLPBKTo9YDqlJGxSFIoxkQmKLpCoixHQSnqaKNYFW2U2iJod/lu8fPm+G6DteiBtWv6s5HjnEOXiv+9x8qoqUbFNK8H3Cdy1zyayblHqqNRWTXulQEGiJZl5lzltYsnsIWLHn2gCAGpa2MHmcKkZVEYBPVeTQfg4VzgCdDeOYnXRE2TtjzdPn/YSJnohJPUwwjJEDsoEUmKDXYLEtIOKcCwyrhctijbr+So9kOPIMqRkOzf2jMoE/702TpMEKro6hAToGulfM4Fwgsys1qcMIUmR/w3MJzY6BagbSQbPc5j4KerR9v9QEA3VoEgYZ+eQF1ok5sFr7Y78FnfbU/nxa/r3e7wPlMzhkktYD+BkE1PqMVEfJrIWC6JRItaN0RjtkLDPb3VFNNianS6fm18pJ5WGewRsFURx6Li7cex6BH2H2NL8NgF4hlHAVF0/359uyfjESiLw6U6cqkh0V4LLW4JkPuwOQ3gORH+M7QM4n8oaiawKchJq/PZ4og+I3RorTgGHUU0oiDCjkWBrh9AFMSQm52KnpAUHobcNK4aHzTjKhk6pAZiG5sMVc2YMzL66N5k4b1IeZrZwujJ3k4VCUQnuq9GvB3RitYa9DhrfajKNpXKxG+oAVcv2EZB7GsoEqvc7tfnB/y3JYcPeXzCNIE4BEAjZGVIESA17i+hGcguk/MxsFWHp/tiTzaBDMu+oKZAz+d7ITMCmoYCpsmPprh2JgbBOFSh60dn5donKMQQIwZAb2yjAEydGon3sNjFGKKK8R7JAWMbzVyRlDqGJexgxEcnr53pW2anDyvbfAE7plHBvvat6yVkxFaIEhkKKWJILMYjJQfxHROAiD4XMkD2nQQDC954VGDQ8qkZls25ERITyWaSMY4AEs3Ib4qEzdQR+wN+Mmca5GEDCIzt2DRWw/WazGWWldkeLRpJl+cDBOfzqRwMsHvmEyVT6IAmlCkk5fLzB3Cnah4amxEIIQ8XmDrgweFYkwkTUdv1uJpmEYwZ3fTLVlJcQIsNmPQaJ86sGsPMpxnVkDBAyy0qNh0tehO+uTjrItIJaRJDbihsKR2cOMIzxWqTqV3F8KZTDQ/15MjnMmNHyPwFo1zEB+B6ZNFw6BL4MGWls9ew7BiGbiLjEyXhGIQ62tY2HqHLj7RwizY/Wxk2TWxtvXs2pVXzhIaKSI8l8w68orv1CZRkNOVlI3cEHQY2rnJDiKKOzMdQoG+khpRN6ImBkU8jeZpIfaTNtcjdB918EnKVqUCTzGr65JMbP/nkCUNi+SJ9Hh6L8dYoDirRcrqbb9o0jPtm4F9kTNBFwP9CRMHLJ1Qg3eSgLkLv2+UryvwzXNGlmEUjQ6LxoPJQkR9XLWAni0ZluZD8O3YObRN3GghCzJi8J4UUxVIjeHQ88K+PowdUUjr8Ukz93uVBrfbJ698+rMA4fP0R3ZQ1aIgXD6dzDKdlcRdYphV5OK0VCcEx5OgYujWGzsfQzRhqdIzQGiPkY4R8Ly+R9j+hJjovftncHz6s6WgTz4djeJHhiOFFkXQ7b2GgqxDsKKGIFdFbl8rV6Ra89qHOxscEASlMyhERpskR6UhoXJZSjT8Mbqlt+cMStm30Z/jDA04t+N8+c9aBMa3NfHeRTqUvn4paGY9jJJC8VGxPGMqQmSigQN9o3VBMSA6A5qQBr2uSaf0Pmotej6u9Yhmdn0GfZ6Tpv9+/pX/YByz6Hf9vyzVe0zg3AEiZAzFgGDIrRjVpNkV3ySY/U5EC06bFwS2ejV11Jt1sSiHQPiYNqPEEFN/k2pCiVZkusw0FDBytxOM4sH3T4XcDpRRh7ImyekrVmlK1plTlQKmlU/IUKLXkDWRnjIo0wJdwRNdNThaVUt/UJ1oDTvLFpirzp2OCEB4oRRrpptG0eUpHt0Bznk4jkgVZo3UsweYqSvKJefyGZ9d+GgsD/FhIipQaIEJzFDHBwAhZjgxGfBuEwyqCb8Vy83+adJGDpYw0zgcxrPZrGu/hRGWGjlC8KaDW0Pg2INNNPO1VjaOJmU6D2JNxc7om/fTE9J+psx6L2sy9w/PbeCgRmmWqxExG5t6d0U1crG03cxpbTFobZXZdxZwtdvJcFjxL/+OVeTy1NwwbDC9TaLpqTv9ZU9bEuv64eLZb32wW7ZnZsI9hTkniu/Uk6jin1KVx20kKi1e79emOx0xiq2LMZlLMJW+Bv/mWfV7VMq1idrGma8KIRfuwpCWzfEtm+ZbM8tO9or6XaVOITbE8sI29r+oQmxoTxBNJsmtnaEprrO2MICjumNkZPr3JEuiGDl9jNqbGcA6TZWLNl9v99nSH4dlX7ZjQAE1eMDEqXmKzTTzzJNXAQ6X3KsYLwa0OddB1qhjTokmToKTc7MzSy2TvJzlW/6uzy8FX1ygJ42OAx5phIZbr6BY99wi4K6xkK3TLhkFtzZN10O+sszSTLDFFZq5gaByvvKeZIGkGIrQqggTMXpf8QKsH059Gm/eTq0abl49TRaXj6ZrQIkUPK08GbTGk4uIRJqcfYuLjXwJFHDCiKbK3GHPnGCPI1RDfs/jBf0u/+BIjvolm0fGGy8xHn85pVDe7kiWqbDIIMeLCYao87VCwpuXYRJOiCsKKY+OjLKtDnl9uXe5dhNBkaUy1MFxtDHM6NwcoQdolUckpvDYd+8fJ8bUTGGBOybPxf/JNya9Q8fCAQclcYfRgsCLkEWSQQ3xFQMjc/JAmpvzj9ybEi7n5YThzUucRcuhpfW7zBXkhRF7nQBn2bGKqh+EIbJQQZkjXzJm8x4k6Rf0Nx2Gbdfjk65jRmAYZk6widUqArAZSEvFcwzQZWJYiII1mw8sD7ovchZg2neVQqHSiaDibqtmsTfiN+3v1cMJwGcidl9vjZvH6QDlfceG1K04LT+4vPdWJwrLKgoqL8tkZHq/qqGBi4moViR++vj4eHt7uNqfF04/rT9mpZ2M9uFVo7ArRDtWAzMfd/wK2++ZddnrF8wDv8SGFqxpJ++puu9nRYcBmf3smS86GOCrdSVwYT4FbnaIN/NYFwtCST+xV9kUIjKQLHv4HGBZt0CZhmHlLJvGgJuVhgRARMWqB0VzejJzu/YBUyDI/wEv1jdkAKjHLvGz9I8yRqDZB1LsIUSFT6G9YEdS+Re1NZP4DEty73SeWBSnZREQpFMI308+0detsjp1ZFHBZfDwlqXLwLJN70s9IbatS5E3HLB5JPsnQ9aKqCQVTHyXyM6bqwvUizkzPbidlgTHOUR+Xr6o5lM67q1b30QNrTAUIEWo6pHtVduReUJajKE1+RI7Ju27cexidbMA6qs/tom2hsytILsm9gSiOiWdPHMWho/U8ilMlS36OWO79F9Uphw8a7TPWIfGWTcAowCBZ2TxHEp00lQf22mc9fbLy+SGucPHgA8Wqzs9D43mgyw6ZlG7CEQV6a1n1GG7JLHWf4olyMJdMxcx8YfPEDnD++bYFZZVmhptmb1F1suH+7WGzv74DQnn2NM8yCY0ywcMxnXlsjaLpDiAbkIkmU7k5hUu55q1c5ay/yk+6XGPcVPUlG44gGZVr5GyAPKbqm6RmGZIN7eKVrNDLT+8kkur82M7I3MX3o+fOKLlt0tjsRenGKBzwojzintHOOUXG9iOLnaCQi6lFVkcBHrIo7vf7O6wBdLMYdZIaSdu6RUrukh7J+VNe50l/ppf054DBOY/8S5L+asTWMXZnOdVSNnlXMbT2cKR6S//jdKHhU1CD5wPoxrtNHYqTKS0w4GmuiNdAa5MwkJZMPnFtRtNrn3Ip2tn7KbyWW5hVCrKIeFHFUuZANOnIjHz5AKvDq3J3m/U5jzqbxo7M8jAqDkVUbbuyhlrbsKhRqtlR9FnWoq9DLyxOovMYmBB1k88ma+kxOb8RqFJngTzMds5yc72vzeL6okD699EDJpLW0asH+PE9Fx9WI5aqTjGP+qogG6u2d/GxNldDEp3N/cTaXh3PY6iTwFK2ucCMOdyljNcBZfNa4NG8ifcA6/fDcO2+zILrkWTpggen1tcXCKJsenc4Xm8utJ5m1I1PV7w0nmUAoSeo45GL93k6g0lnUT7PpKrcoD8tVcyYVzJeSdQuGvwD18mVzG5h8xGJS8zPiZk2HR9mt7GFbrKnC1cckiS1HC5gEyndeEuUZDlsbfjgS6fr4ylEaDl4EPiqsr4YdnPpYqONGd5GNxcbh6LhwkWTDa3ZFMjk5CVFF1bZrAt0AdDw1eNScL8eMNS5CbwpLZv8xPQauDTPVkyvfVPuoKdC61TRePwj0rBZHgua5yYOa7OEQEpPnB7Qf3k8nM6nKDR26/t0Z8VG+o4yX6/cYKhC2jxUIVuRCr8yJSXYiXEOEXH23+N7KU8vHvDK5/EBRf1hf2pcu+jC6pjH3xhuwiczTLeymr7/47wBA/ymGS2PYOe+gmidDbbcoTjW33GEh+vfT4u/rT9mbBp8nT0M27RNLrF2KThvLx4e+MRLQsTggG8eMUTg0uO0XGqbHCzJR/aZWlKdeFghs1rK3EKUrUMgrQvn/SqL1ITsCmAlcks56iRXjuzbxAIceUsFB2LQ2E6Iw5mUa0CJORxaV4ljfr3bHnfNWc93iy7IQn7ahZxp8wRv1dr20GCyOWxIF55MvETgRcO9L9Z87PR8t1l/yF05kx2SyWSM0ZlRi7o/6zivyXHiuHk8s04GmOaLkSreEZSN0cRZP8NXWUeA3vWyVVIhVUzA4XOw+laZ84Tp1rneZTOsPr73TCyyufqCB+vN1RcWOqmWz+h9Et6LcKnqhLR8qZ229Qv0XzzbHQ73bJJ/w9c4bPSd63BVZjUft/cnkD7UKeP6KNH4mkp9qUDEVBIhWzdBOitMRq9jCZbxGh7p23kXXMEqyO7cNpdxHKPWtoa7fJpYH36kO4dKxOog5Zvr2UEe5hS1rq5rMXqaWFOyThdcRS/7QvevjajWtRHVujaihk4QY+wVmJqNQ0xBu2SZhNYlVpWuHseTirYvOmSMAHpto/vqhHzNykGJucJhUICOYK3Dy4YO1BMvO4rl51fjqkB8OG4gzMJ84SJ8lrSZYko6Zcjl6Xh5fa5/juthzlyv79eaaLZ7dmW0bWI1Ntb14EBwUk+lHO6/bdbvG20RC12xQWRiHouzVNUmNzh+3N7e7fD0FUihPwJWl+KefhXzoShnpzXEswOYgMXugUQ8ycsQiVmEig5Kph4phKzeBF/jq6/O+Mb8mCYw0o1kQVovlrwQg3mQtpX5rnx+EUyOJh/UKaR8GBYak8Ml7jdl0aFq5NMlqBSpoCebYoqmKosOaRJH6VWKoHlVyp0abTkU8YpaNcX4TVMBBC/2yZCHGwO9tSt12aJSKf/McgKNqB9sMlDtAG/a1BpnzUw51Ry2DlaRifd9VKRQrHo1x+/pCqqqllJcMyaTUlw7pnNzra7U989Jdxar5MGxwSfpeutw2oxtpc20YuRuVNEJk9vlGDfOK0BoOZaGy8vMkGBVThKVKhC+yW8qivwkxTUzIyAn3XWsUnIC1+6CftXg0ZESMctFyxhX5CoZF3ggtK62Z3lRUjRPMSJ5zJOjU6Yam12r7Oawadlfn0F8UseDDLZ4VacCkQ4rfdGLnoz4kaPXlPtKUiI6dEJl26UoRwqH0pemh00V0cTFy056lW5wxe6Y0hirGgoZb3G55hNa61xiIIYQs09uzrmvyXHoksPLV6rrail8/fvPrNjmtCQbmSegZ3dPGu9fjlWVtHkepFS5Hdc23QrHvr5VSLG5ZRUtv/HaiCIvHNEcFMVEO3fpdg+f9Wgdq/NZi+H4UT6XMbsBOTjETOgh5dVLow7JgQxs0IAVYeVoX5nVDY22f6o345o7MOW+KrPq+bAJrHrOsagTRIdWXE5s0em2I7qKXJpMNacgQzsoj6V0njQPI+clg3xjNI9ucGBomzLwFVsXWXETVxc/LB+TYyHXrCAG3gFu6VMRHDkqX5C/9GJ9vwZKfI81FY/b97sN7Gez2dUFn5p7OKp1D0e17uGkE8xmsJ9AbGyfPN3tDp+wcuOHT00JKawoWVvAniP1vqJAaem+KGV8tw9jI3uZeMHFiYsJPdZFMyekRE6EpqsdtO3meI0W+w/r/03Qpz28qv3BdEVRuHTpi6u2Ti3MIfNklOBb96q0bm4HobgEefmRa3lmlYevftwcD1ftBIerfzycd+uPV21/6+rX7Xm/OZ2u8tjL1av1h+3hASRNfSh29cPD+nizXe+vYmQ4TVHbY1f/sYXZ768y+Z13osp9qVOsGZJNnkqS5l1izZ78VV23oNlNrO+VjdW9V5pvh3OnsjfNZZJmAzExO5+Ysz7zN/ESWVrIn3/+J8WsyrU='))
 UI=r'''
 <!doctype html>
 <html lang="ru"><head>
@@ -15752,11 +15767,48 @@ body.pip #mapfloat{margin-left:auto}
 @media(max-width:910px){nav{gap:0}.mapgrid{grid-template-columns:205px minmax(0,1fr)}.maphead h1{font-size:29px}nav button{padding:0 2px}}
 @media(max-width:760px){.mapgrid{display:flex;flex-direction:column;height:auto}.mapstage{height:72dvh;min-height:420px;order:-1}.filterside{max-height:430px}.maphead h1{font-size:25px}nav button{font-size:12px;gap:3px}nav button svg{display:none}}
 @media(max-width:580px){nav button{font-size:11px;min-width:auto;flex:auto}.unit{min-height:155px}.unit .serif{max-width:84%;font-size:19px}.unitpic{height:100%;width:70%;right:-12%;top:0;opacity:.92}.unit .mname{font-size:11px;padding:3px}.motmini{width:17px;height:22px}.pieces{grid-template-columns:repeat(2,1fr)}.mapstage .topline{padding:6px}.mapstage button{font-size:12px}.mapstage select{max-width:172px}.mapstage .bottomline{padding:8px}.mapstage .bottomline .grow{flex-basis:100%}}
+.bar{gap:20px}.bar .actions{gap:7px}.bar .brand{font-size:19px}
+#status{display:none}nav button{padding:0 10px}#lang{padding:8px;width:auto;font-size:13px;border-color:#51637a}
+.pageName{font-size:36px}.pickOptions,.lablinks{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin:17px 0}
+.pickOptions .field{min-width:190px;max-width:275px}.modeField{flex:1;min-width:230px}.modeField .line{margin:6px 0 3px;gap:6px}
+.waiting,.unit.locked{min-height:119px;border-radius:12px}
+.waiting{background:#121d2b88;border:1px dashed #45576e;color:var(--muted);display:grid;place-items:center;align-content:center;gap:6px;font-size:14px}
+.waiting span{border:1px solid currentColor;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font:18px Georgia}
+.waiting.next{background:#e8c07709;border-color:#9b8460;color:var(--gold)}
+.unit.locked{padding:12px 16px}.unit.locked .serif{font-size:22px;margin-top:8px}.drop{background:#0d1629df;position:absolute;right:6px;top:6px;padding:4px!important}
+.drop:hover{background:#793d38}.steptext{margin-top:10px;min-height:30px}
+.candidateGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.candidate{padding:17px;display:flex;flex-direction:column;gap:9px}
+.candidate h3{font-size:20px;margin:3px 0}.candidate>.spread{margin-top:auto}
+.candidate.first{border:1px solid #b3976a;background:linear-gradient(145deg,#2c2d31,#172436 70%)}
+.bond{color:var(--gold);font-weight:550}.variant .bignum{font-size:20px}.variant{gap:13px;padding:17px}
+#resultsAnchor{scroll-margin:88px}.endnote{margin-top:20px}
+.previewRow .info,.candidate{min-width:0}.previewRow .thumb{width:37px;height:43px}
+.labselect{width:min(295px,100%)}.lablinks{gap:7px}.lablinks .thumb{width:27px;height:30px}
+#lab{grid-template-columns:1fr 1fr}.labForm,.totals{min-width:0}
+.levelrow,.billrow,.metrics{display:grid;gap:8px;align-items:center;font-size:14px}
+.levelrow{grid-template-columns:minmax(0,1fr) repeat(2,22%);padding:5px 0}
+.levelrow.changed input:last-child{border-color:#b99a66;color:var(--gold)}
+.levelrow input,.billrow input{padding:7px 9px;font-size:14px;min-height:34px}
+.caption,.metrics>b{color:var(--muted);font-size:12px;font-weight:600}
+.coeff{padding:0 0 9px;border-bottom:1px solid var(--line);margin-bottom:5px}.coeff .row{gap:6px;margin-top:6px}.coeff small{font-size:12px}.coeff .chip{font-size:11px}
+.sumCard{border:1px solid #65543b;padding:12px 14px;background:linear-gradient(100deg,#382f29,#222531);border-radius:8px;color:var(--gold);display:flex;align-items:center;justify-content:space-between}
+.sumCard strong{font:24px Georgia}.billrow{grid-template-columns:1fr 18% 19% 18%;font-variant-numeric:tabular-nums;padding:9px 0;border-bottom:1px solid var(--line)}
+.billrow>*:not(:first-child){text-align:right}.billrow small{display:block;font-size:11px}.billrow button{padding:0 6px}
+.billrow b{font-size:13px;white-space:nowrap;font-weight:500}.billrow input{padding:6px 4px;appearance:textfield}.billrow input::-webkit-inner-spin-button{appearance:none}
+.metrics{grid-template-columns:1fr repeat(3,17%);padding:14px;background:#0d1726;border-radius:8px}
+.metrics>*:not(:nth-child(4n+1)){text-align:right}
+.byParts summary,.sources summary{cursor:pointer;color:var(--gold);font-size:14px;padding:8px 0}
+.byParts details{border-bottom:1px solid var(--line);padding:5px 0}.byParts .spread{font-size:13px;margin:5px 0}
+@media(min-width:911px) and (max-width:1240px){.bar{gap:9px}nav button{padding:0 7px;font-size:13px}nav button svg,.syncText{display:none}.brand svg{width:33px}.bar .brand{font-size:17px}}
+@media(min-width:911px) and (max-width:1020px){.bar nav button{padding:0 4px}.bar .brand{font-size:15px}.bar .actions{gap:3px}#lang{max-width:82px}}
+@media(max-width:910px){#lab{grid-template-columns:1fr}.candidateGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{gap:7px}.bar nav button{padding:0 3px;gap:4px}.bar nav button svg{display:none}.bar .actions{margin-left:auto}.modeField{flex-basis:100%}#resultsAnchor{scroll-margin:126px}}
+@media(max-width:620px){.bar .brand{font-size:14px}.bar .brand svg{width:26px;height:26px}.bar .actions{gap:4px}#lang{padding:7px 3px;max-width:85px;font-size:12px}.bar nav{overflow-x:auto;gap:0;justify-content:start}.bar nav button{font-size:11px;padding:0 5px;flex-shrink:0}.candidateGrid,.previewRow{grid-template-columns:1fr}.pageName{font-size:29px}.candidate{gap:7px}.unit.locked,.waiting{min-height:101px;padding:10px;font-size:12px}.unit.locked .serif{font-size:17px}.pickOptions{gap:8px}.pickOptions .field{max-width:100%}.billrow,.billrow b,.billrow input,.levelrow,.metrics{font-size:12px;gap:4px}.billrow{grid-template-columns:1fr 19% 19% 19%}.billrow b{white-space:normal}.metrics{padding:8px}.levelrow input{padding:6px;min-width:0}.lablinks button{font-size:11px;padding:4px 6px}.labselect{width:100%}.steptext small{font-size:12px}}
 
 </style></head>
 <body><header><div class="wrap bar">
 <div class="brand"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="16"/><circle cx="22" cy="22" r="13"/><path d="M22 1l5 16 16 5-16 5-5 16-5-16-16-5 16-5Z M22 8v28M8 22h28M7 7l7 7m16 16 7 7M7 37l7-7m16-16 7-7"/><path fill="currentColor" d="M22 13l4 9-4 9-4-9Z"/></svg>Silver Palace</div>
-<nav id="nav"></nav><div class="actions"><span id="status"></span><button id="sync" title="Обновить из интернета" data-cmd="sync"></button><button id="settings" title="Данные и настройки" data-cmd="settings"></button></div>
+<nav id="nav"></nav><div class="actions"><span id="status"></span><select id="lang" data-change="lang" aria-label="Language"><option value="ru">Русский</option><option value="en">English</option><option value="zh">简体中文</option><option value="ja">日本語</option></select><button id="sync" title="Обновить из интернета" data-cmd="sync"></button><button id="settings" title="Данные и настройки" data-cmd="settings"></button></div>
 </div></header>
 <div id="notice" hidden></div>
 <main id="main" class="wrap"><div class="loading">Открываем коллекцию…</div></main>
@@ -15769,7 +15821,7 @@ const token='__TOKEN__';
 let D,P,rev,rootPath,screenId=0,kind='characters',filter='all',query='',who='alf',lead='alf',identity='',stars='',running=false,loading=0,queue=Promise.resolve(),version=0,unsaved=false,toastTimer,modalKey='',modalType='',plans=[],planSeq=0
 const $=id=>document.getElementById(id)
 const labels={characters:'Герои',motives:'Мотивы',implements:'Комплекты',epiphanies:'Озарения',catalysts:'Катализаторы'}
-const K=Object.keys(labels),titles=['Мой отряд','Коллекция','Подбор','Сборки','Карта']
+const K=Object.keys(labels),titles=['Мой отряд','Коллекция','Подбор','Сборки','Карта','Прокачка']
 const paths={
  party:'M2 19v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M9 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M16 3a3.5 3.5 0 0 1 0 7m2 3q4 1 4 6',
  book:'M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14',
@@ -15794,7 +15846,8 @@ const paths={
 }
 const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[n]||paths.sparkle}"/></svg>`
 paths.map='M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17'
-const symbols=['party','book','sparkle','save','map'],icons={characters:'party',motives:'book',implements:'crown',epiphanies:'moon',catalysts:'gem'}
+paths.grow='M3 19h18M5 15l6-6 3 3 7-8M14 4h7v7'
+const symbols=['party','book','sparkle','save','map','grow'],icons={characters:'party',motives:'book',implements:'crown',epiphanies:'moon',catalysts:'gem'}
 const colors={Ignis:['#ffc29a','#5c302d'],Glacies:['#a6ddfa','#1f465d'],Fulmen:['#ebc4ff','#472b62'],Gravitas:['#d3bdff','#38345a'],Alba:['#ffe2a6','#55462c'],Radiatio:['#9cf1d2','#174438'],Ferrugo:['#ffacc4','#602c44']}
 const ico=h=>({alf:'cup',argos:'glass',gratia:'shield',cordelia:'flame',detective:'lens',lorin:'bolt',gucia:'lamp',susan:'book',feys:'snow','red-rose':'rose','captain-kaboom':'gem'}[h]||'sparkle')
 function seal(h){
@@ -15806,7 +15859,7 @@ const opt=(k,label,v)=>`<option value="${esc(k)}" ${v===k?'selected':''}>${esc(l
 const field=(l,html)=>`<label class="field">${l}${html}</label>`
 const select=(key,opts)=>`<select data-change="${key}">${opts}</select>`
 const date=s=>s?new Date(s).toLocaleDateString('ru-RU'):'—'
-const name=(t,k)=>P.alias[t+':'+k]||D[t]?.[k]?.name||'—'
+const name=(t,k)=>P.alias[t+':'+k]||translatedName(t,k)
 const nm=(t,k)=>esc(name(t,k)),hn=k=>nm('characters',k),mn=k=>nm('motives',k)
 const has=(t,k)=>P.own[t].includes(k),bld=h=>P.builds[h]||{},lv=m=>P.levels[m]||[1,1]
 const power=b=>[0,1,3,7][b?.c?.length||0]
@@ -15933,9 +15986,10 @@ function render(){
  if(atlasView)disposeAtlas()
  if(!has('characters',who))who=P.team[0]||P.own.characters[0]||''
  if(!available(lead))lead=P.team.find(available)||P.own.characters.find(available)||''
- $('nav').innerHTML=titles.map((v,i)=>cmd('nav:'+i,icon(symbols[i])+v,screenId===i?'active':'')).join('')
+ $('nav').innerHTML=[0,1,2,5,3,4].map(i=>cmd('nav:'+i,icon(symbols[i])+tr(titles[i]),screenId===i?'active':'')).join('')
  $('settings').innerHTML=icon('settings')
- $('main').innerHTML=[home,collection,planner,library,atlas][screenId]()
+ $('main').innerHTML=[home,collection,planner,library,atlas,trainingScreen][screenId]()
+ if(screenId===5)fillLab()
  if(screenId===4)mountAtlas().catch(error)
  if(screenId===1)list()
  if(screenId===2)requestPlans()
@@ -15958,6 +16012,790 @@ function gallery(t,k){
 document.addEventListener('error',e=>{
  const i=e.target;if(i.classList?.contains('gamepic')){i.hidden=true;i.parentElement?.classList.add('noart')}
 },true)
+
+const strings=`
+Планировщик отряда|Team planner|队伍规划|編成プランナー
+Мой отряд|My team|我的队伍|マイチーム
+Коллекция|Collection|收藏|所持一覧
+Подбор|Teams|配队|編成
+Сборки|Builds|方案|ビルド
+Карта|Map|地图|マップ
+Прокачка|Upgrades|养成|育成
+Сильверния · Планировщик|Silvernia · Planner|银城 · 规划器|シルヴァニア · プランナー
+Обновить из интернета|Refresh online|联网更新|オンライン更新
+Данные и настройки|Data and settings|数据和设置|データと設定
+Обновить|Refresh|更新|更新
+Обновление…|Updating…|更新中…|更新中…
+Сохранение…|Saving…|保存中…|保存中…
+Сохранено локально|Saved locally|已保存在本机|保存済み
+Подобрать отряд|Find a team|搭配队伍|編成を探す
+Подбор отряда|Team builder|组建队伍|チーム編成
+Мой состав|Use my team|载入当前队伍|現在の編成を使う
+Исключения|Exclusions|排除列表|除外設定
+Главный герой|Lead character|核心角色|中心キャラ
+Приоритет подбора|Team priority|配队优先项|編成の優先項目
+Баланс|Balanced|均衡|バランス
+Урон|Damage|输出|火力
+Выживаемость|Survival|生存|耐久
+Пробитие|Break|击破|撃破
+Стихия лидера|Lead element|同属性|同属性
+Поддержка|Support|辅助|支援
+Защита|DEF|防御|防御
+Лечение|Healing|治疗|回復
+Герой|Hero|英雄|英雄
+Страж|Guardian|守护者|守護者
+Жертва|Victim|受害者|被害者
+Спаситель|Saviour|救赎者|救済者
+Свидетель|Witness|见证者|目撃者
+Преступник|Outlaw|罪犯|無法者
+Игнис|Ignis|火|炎
+Глацис|Glacies|冰|氷
+Альба|Alba|光|光
+Фульмен|Fulmen|雷|雷
+Гравитас|Gravitas|重力|重力
+Радиатио|Radiatio|辐射|放射
+Ферруго|Ferrugo|锈蚀|腐食
+Универсальный|Omni|通用|汎用
+Оставить лидера|Keep lead only|仅保留核心|リーダーのみ残す
+Для полного состава нужно четыре доступных героя.|You need four available heroes for a full team.|完整队伍需要四名可用角色。|4人揃えるには使用できるキャラが4人必要です。
+Состав готов. Проверь экипировку и примени выбранный вариант.|Team ready. Check equipment and apply when ready.|队伍已完成。确认装备后应用方案。|編成完了。装備を確認して適用してください。
+Выбранные герои останутся в каждом варианте. Смена лидера начинает подбор заново.|Every team keeps your picks. Switching the lead starts over.|每个方案都保留已选角色。更换核心后重新开始。|選択したキャラはすべての候補に残ります。リーダーを変えると選び直しになります。
+Назад|Back|上一步|戻る
+Лидер|Lead|核心|リーダー
+Выбери героя ниже|Pick a hero below|在下方选择角色|下から選択
+Свободное место|Free slot|空位|空き枠
+Лучший выбор|Top match|优先推荐|おすすめ
+Есть мотив|Motive available|有可用动机|モチーフあり
+Нет свободного мотива|No free motive|没有空闲动机|空きモチーフなし
+Выбрать|Pick|选择|選択
+Выбери второго героя|Pick the second hero|选择第 2 名角色|2人目を選択
+Выбери третьего героя|Pick the third hero|选择第 3 名角色|3人目を選択
+Выбери четвёртого героя|Pick the fourth hero|选择第 4 名角色|4人目を選択
+Свернуть|Show less|收起|閉じる
+Все кандидаты|All candidates|所有候选|全候補
+Готовые отряды|Complete teams|完整阵容|編成候補
+Итоговый отряд|Final team|最终队伍|最終編成
+Твой выбор|Your picks|你的选择|選択したキャラ
+Мощность|Power|功率|出力
+Все роли закрыты|All roles covered|定位齐全|役割が揃っています
+Уровни и заметки сохраняются.|Levels and notes are kept.|保留等级和笔记。|レベルとメモは保持されます。
+Изменить состав|Edit team|调整队伍|編成を変更
+Только состав|Team only|仅应用阵容|編成のみ
+Применить с вещами|Apply with gear|连同装备应用|装備も適用
+Добавь героев в коллекцию или измени исключения.|Add more heroes or edit exclusions.|添加角色或修改排除列表。|所持キャラまたは除外設定を変更してください。
+Составы|Teams|阵容|編成
+Собираю варианты…|Finding matches…|匹配中…|候補を検索中…
+Рейтинг учитывает связи всех выбранных героев, роли, стихию, уровень и свободные мотивы. Это оценка совместимости, а не расчёт боевого урона.|Ranked by synergy with your picks, roles, element, level and available motives. Rankings estimate compatibility only.|根据已选角色的配合、定位、属性、等级和可用动机排序。排名仅供参考。|選択中のキャラとの相性、役割、属性、レベル、空きモチーフで順位を決めます。火力計算ではありません。
+Повторить|Retry|重试|再試行
+Герой исключён из подбора.|Excluded from suggestions.|角色已排除。|候補から除外されています。
+Нет доступных героев.|No heroes available.|没有可用角色。|使用できるキャラがいません。
+Отряд собран|Team applied|队伍已应用|編成を適用しました
+Собрать отряд|Build around hero|以此角色配队|このキャラで編成
+Эта роль уже есть.|Role already covered.|已有相同定位。|役割が重複します。
+Нет героя урона|No dedicated DPS|缺少输出|火力役なし
+Без щита и лечения|No shield or healer|缺少护盾和治疗|盾・回復なし
+Нет пробития|No breaker|缺少击破|撃破役なし
+Нет поддержки|No support|缺少辅助|支援役なし
+Берёт на себя основной урон.|Provides primary damage.|担任主要输出。|主な火力を担当。
+Защищает отряд или восстанавливает здоровье.|Provides shields or healing.|提供护盾或治疗。|盾や回復で味方を守る。
+Даёт команде усиление.|Buffs the team.|为队伍提供增益。|味方を強化する。
+Помогает быстрее оглушить врага.|Helps stun enemies faster.|帮助更快眩晕敌人。|敵のスタンを早める。
+Проверь навыки в карточке героя.|Check the hero's skills.|请查看角色技能。|キャラのスキルを確認。
+Повышает шанс крита резонанса.|Boosts Resonance CRIT chance.|提高共鸣暴击率。|共鳴会心率を上げる。
+Усиливает урон Фульмен.|Increases Fulmen damage.|提高雷属性伤害。|雷属性ダメージを上げる。
+Повышает урон Гравитас.|Increases Gravitas damage.|提高重力伤害。|重力ダメージを上げる。
+Помогает наносить больше урона Глацис.|Boosts Glacies damage.|提高冰属性伤害。|氷属性ダメージを上げる。
+Повышает уязвимость врага к Альба.|Makes targets more vulnerable to Alba.|提高敌人受到的光属性伤害。|光属性の被ダメージを増やす。
+Усиливает урон Радиатио.|Boosts Radiatio damage.|提高辐射伤害。|放射ダメージを上げる。
+Даёт бонус урона Игнис.|Boosts Ignis damage.|提高火属性伤害。|炎属性ダメージを上げる。
+Стягивает противников под атаки союзника.|Groups enemies for the ally's attacks.|聚拢敌人，方便队友攻击。|敵を集めて味方の攻撃を支援。
+Атаки продолжаются после смены героя.|Attacks continue after swapping.|切换角色后攻击仍会持续。|交代後も攻撃が続く。
+Пробитие и общий резонанс Игнис.|Break and shared Ignis resonance.|击破和火属性共鸣。|撃破と炎共鳴。
+Пробитие и общий резонанс Фульмен.|Break and shared Fulmen resonance.|击破和雷属性共鸣。|撃破と雷共鳴。
+Щит даёт время на атаку, а пассивный навык ускоряет зарядку ульты.|Shields protect attacks and the passive speeds up Ultimate charge.|护盾保护输出，被动加快终结技充能。|盾で攻撃を守り、パッシブで必殺技のチャージを早める。
+Эту пару рекомендует справочник.|The guide recommends this pairing.|攻略推荐这对搭档。|攻略ガイドの推奨ペア。
+Герои вместе заполняют шкалу резонанса.|Both heroes fill one resonance gauge.|两人共享共鸣槽。|共鳴ゲージを共有。
+
+Пробная прокачка|Upgrade preview|养成模拟|育成シミュレーション
+Уровень героя|Character level|角色等级|キャラレベル
+Прорывы|Breaks|突破次数|突破回数
+Обычная атака|Basic Attack|普通攻击|通常攻撃
+Навык|Skill|技能|スキル
+Ульта|Ultimate|终结技|必殺技
+Тактическая атака|Tactical Assault|战术突袭|戦術攻撃
+Пассивный навык|Passive|被动技能|パッシブ
+Узлы характеристик|Stat nodes|属性节点|能力ノード
+Психика|Psyche|心象|精神
+Уровень мотива|Motive level|动机等级|モチーフレベル
+Прорывы мотива|Motive breaks|动机突破|モチーフ突破
+Ступень усиления|Attunement|调谐等级|同調ランク
+Голова|Head|头部|頭
+Шея|Neck|颈部|首
+Доп. оружие|Secondary weapon|副武器|サブ武器
+Аксессуар|Accessory|饰品|アクセサリー
+Озарение|Epiphany|顿悟|ひらめき
+Дополнения|Addendum attempts|附加尝试|追記回数
+Навыки|Skills|技能|スキル
+Узлы|Nodes|节点|ノード
+Мотив|Motive|动机|モチーフ
+Комплект|Set|套装|セット
+Нет подробных таблиц для героя. Включена только общая стоимость уровней.|No detailed character tables. Only general level costs are included.|缺少该角色的详细数据，仅计通用升级费用。|詳細表なし。共通のレベル費用のみ計上。
+Цена последнего ключа в унциях неизвестна.|Ounce cost of the final key is unknown.|最终钥匙的银盎司费用未知。|最後の鍵の費用は不明です。
+Нет таблицы для мотива.|No data for this motive.|缺少动机数据。|モチーフのデータなし。
+Повторный мотив учтён один раз.|Shared motive counted once.|相同动机仅计算一次。|同じモチーフは1回のみ計上。
+База|Base|基础|基礎
+Сейчас|Current|当前|現在
+Цель|Target|目标|目標
+Здоровье|HP|生命值|HP
+Атака|ATK|攻击力|攻撃力
+Между контрольными уровнями характеристики героя приблизительные.|Character stats between milestones are estimates.|非关键等级的属性为估算值。|節目以外の能力値は推定です。
+Без бонусов экипировки и отряда. Для мотива показаны значения из таблицы уровня.|Excludes team and equipment buffs. Motive stats use the level table.|不含装备和队伍增益。动机数值来自等级表。|装備・編成の補正なし。モチーフはレベル表の数値です。
+Опыт героя|Character EXP|角色经验|キャラ経験値
+Опыт мотива|Motive EXP|动机经验|モチーフ経験値
+Излишки материалов|Surplus Materials|剩余材料|余剰素材
+Бронзовый ключ|Bronze Key|铜钥匙|銅の鍵
+Серебряный ключ|Silver Key|银钥匙|銀の鍵
+Золотой ключ|Gold Key|金钥匙|金の鍵
+Копия|Copy|复制品|重複
+Дубликат|Duplicate|同类装备|同種装備
+Материал улучшения|Refinement material|精炼材料|精錬素材
+Коэффициент|Multiplier|倍率|倍率
+До 80 уровня|Level 80|升至80级|レベル80へ
+Персонаж|Character|角色|キャラ
+Пороговый уровень можно указать до или после прорыва. Прорывы открывают уровни выше 20, 30, 40, 50, 60 и 70.|At a cap, set breaks separately. A break allows levelling past 20, 30, 40, 50, 60 or 70.|在等级上限可单独设置突破次数。突破后可超过20、30、40、50、60、70级。|上限時は突破回数を選べます。20・30・40・50・60・70を超えるには突破が必要です。
+Навыки до 10|Max skills & nodes|技能与节点全满|スキル・ノード最大
+Цель уровня поднимается до требований навыка. Узлы считаются последовательно. Коэффициенты указаны для уровней 1, 5 и 10.|The level adjusts to meet skill requirements. Nodes are counted in order. Multipliers are shown for levels 1, 5 and 10.|等级自动满足技能需求。节点按顺序累计。倍率显示1、5、10级。|必要なレベルに自動調整します。ノードは順番に計算。倍率はレベル1、5、10の値です。
+Без мотива|No motive|不带动机|モチーフなし
+Максимум|Max|最大|最大
+Седьмой прорыв на уровне 80 с ключом учитывается только при явном выборе. Отмеченные мотивы есть в коллекции.|Select break 7 to include the level 80 key. A check marks owned motives.|选择第7次突破将计入80级钥匙。勾号代表已拥有。|80の鍵は突破7を選ぶと計上。チェックは所持品です。
+Снаряжение|Equipment|装备|装備
+Всё до +5|All to +5|全部升至+5|すべて+5
+Любой комплект|Any set|任意套装|任意のセット
+Любое озарение|Any epiphany|任意顿悟|任意のひらめき
+Цена снаряжения ориентировочная. За шаг комплекта нужен дубликат того же набора, редкости и уровня. Для озарения сверяй требуемую копию или свиток в игре. Дополнения считаются по числу попыток.|Gear costs are estimates. Use a duplicate of matching set, rarity and level for each step. Check the copy or scroll for epiphanies in game. Addenda count attempts.|装备费用为估算。每次需相同套装、稀有度和等级的副本。顿悟所需副本或卷轴请在游戏中核对。附加按尝试次数计算。|装備費用は目安です。同じセット・レア度・レベルの装備が必要です。ひらめきの重複や巻物はゲーム内で確認。追記は試行回数です。
+Уровней нет. Слоты расходуют 1, 2 и 4 единицы мощности из 14 на отряд.|No levels. Slots use 1, 2 and 4 power from a team pool of 14.|无等级。三个槽位分别消耗1、2、4点功率，全队上限14。|レベルなし。各枠の消費は1、2、4、チーム上限は14です。
+Том IV|Volume IV|第IV卷|第IV巻
+Хрустальная закладка|Crystal bookmark|水晶书签|水晶のしおり
+Запас в единицах опыта|Enter stock in EXP|库存按经验值填写|経験値で入力
+Применить к профилю|Apply to profile|应用至档案|プロフィールに適用
+Сбросить все пробы|Reset all tests|重置全部模拟|全シミュレーションをリセット
+Расходники|Materials|消耗材料|必要素材
+Весь отряд|Entire team|全队|チーム全員
+Всего унций|Total Ounces|总银盎司|合計オンス
+Материал|Material|材料|素材
+Нужно|Needed|需要|必要数
+Осталось|Missing|尚缺|不足
+Запасы сохраняются отдельно. Пробный расчёт ничего не списывает.|Stock is saved separately. Simulations do not spend it.|库存单独保存，模拟不会消耗材料。|在庫は別に保存され、試算で消費されません。
+Затраты по разделам|Cost breakdown|费用明细|内訳
+унций|Ounces|银盎司|オンス
+Задай цель выше текущего уровня или нажми одну из кнопок быстрого расчёта.|Set a higher target or use a preset.|提高目标等级或使用预设。|目標を上げるかプリセットを選択してください。
+Источники и допущения|Sources and assumptions|来源和说明|出典と前提
+Промежуточный опыт внутри уровня не учитывается. Расчёт снаряжения основан на таблицах сообщества. В игре цены могут отличаться.|Partial EXP within a level is ignored. Community gear costs may differ from the live game.|不计算当前等级内的经验进度。社区装备费用可能与游戏不同。|レベル内の経験値は除外。コミュニティの装備費用は実際と異なる場合があります。
+Сравни уровни без изменения отряда. Пробы действуют до закрытия страницы.|Compare levels without changing the team. Trials last until you reload or close this page.|模拟不会修改队伍。刷新或关闭页面将清除模拟。|編成を変えずに比較。試算は再読み込みまたは終了まで有効です。
+Выбор героя|Choose character|选择角色|キャラ選択
+Загрузка…|Loading…|加载中…|読込中…
+Не удалось загрузить таблицы.|Could not load tables.|无法加载数据。|データを読み込めません。
+В профиль запишутся целевые уровни героя, навыков и снаряжения. Уровень выбранного мотива изменится, если он есть в коллекции. Экипировка и запасы останутся на месте.|Save target levels for this hero, skills, gear and the selected motive if owned. Equipped items and stock remain unchanged.|将保存该角色、技能、装备及已拥有动机的目标等级。不会更换装备或扣除库存。|このキャラ、スキル、装備、所持モチーフの目標値を保存。装備の割り当てと在庫は変わりません。
+Уровни сохранены|Levels saved|等级已保存|レベルを保存しました
+Двойные серебряные нити|Twin Argent Strands|双银丝|双銀糸
+Вечнопылающий цепной меч|Everburning Chainsword|永燃链剑|常燃のチェーンソード
+Эмбрион в колбе|Embryo in a Bottle|瓶中胚胎|瓶の中の胎児
+Очищенный термоконцентрат|Rectified High-Temp Concentrate|精炼高温浓缩物|精製高温濃縮物
+Очищенный криоконцентрат|Rectified Condensate Concentrate|精炼冷凝浓缩物|精製凝縮物
+Очищенный проводящий концентрат|Rectified Conductive Concentrate|精炼导电浓缩物|精製導電濃縮物
+Очищенный концентрат тёмной материи|Rectified Darkmatter Concentrate|精炼暗物质浓缩物|精製暗黒物質
+Очищенный концентрат распада|Rectified Decay Concentrate|精炼衰变浓缩物|精製崩壊濃縮物
+Очищенный концентрат сущности|Rectified Essence Concentrate|精炼精华浓缩物|精製精髄
+Очищенный концентрат Ферруго|Rectified Ferrugo Concentrate|精炼锈蚀浓缩物|精製腐食濃縮物
+Грубый коготь|Crude Metal-Blooded Claw|粗糙的金属血爪|粗い金血の爪
+Целый коготь|Intact Metal-Blooded Claw|完整的金属血爪|完全な金血の爪
+Редкий коготь|Rare Metal-Blooded Claw|稀有金属血爪|希少な金血の爪
+Фамильный коготь|Heirloom Metal-Blooded Claw|传家金属血爪|家宝の金血の爪
+Значок стажёра|Intern Maid Name Tag|实习女仆名牌|見習いメイドの名札
+Значок горничной|Official Maid Name Tag|正式女仆名牌|正規メイドの名札
+Значок старшей горничной|Advanced Maid Name Tag|高级女仆名牌|上級メイドの名札
+Значок королевской горничной|Royal Maid Name Tag|皇家女仆名牌|王室メイドの名札
+Сломанный приёмник|Broken Signal Receiver|损坏的信号接收器|壊れた受信機
+Целый приёмник|Intact Signal Receiver|完整的信号接收器|無傷の受信機
+Особый приёмник|Special Signal Receiver|特殊信号接收器|特殊受信機
+Заказной приёмник|Customised Signal Receiver|定制信号接收器|特注受信機
+Старые цепи|Old Chains|旧锁链|古い鎖
+Серийные цепи|Mass-Produced Chains|量产锁链|量産型の鎖
+Новые кованые цепи|Newly-Forged Chains|新锻锁链|鍛えたての鎖
+Искусные цепи|Artificed Chains|精制锁链|精巧な鎖
+Повреждённое энергоядро|Damaged Power Core|损坏的动力核心|破損した動力コア
+Замкнувшее энергоядро|Short-Circuited Power Core|短路的动力核心|短絡した動力コア
+Целое энергоядро|Complete Power Core|完整的动力核心|完全な動力コア
+Заказное энергоядро|Custom Power Core|定制动力核心|特注動力コア
+Золотая омела|Golden Bough Mistletoe|金枝槲寄生|金枝のヤドリギ
+Белый песок|Recyclable Whitesand|再生白砂|再生白砂
+Электрические ядра|Ephemeral Electrified Core|瞬态带电核心|帯電コア
+Раковины|Can Conch|罐装海螺|巻き貝
+Урон навыка|Skill DMG|技能伤害|スキルダメージ
+Прочность щита|Shield Strength|护盾强度|シールド強度
+Урон тактической атаки|Tactical Assault DMG|战术突袭伤害|戦術攻撃ダメージ
+Первый удар|Strike 1 DMG|第一击|初撃
+Урон первого удара|1st-strike DMG|第一击伤害|初撃ダメージ
+Удержание навыка|Hold Skill|长按技能|スキル長押し
+Лечение при удержании|Hold Skill Healing|长按治疗|長押し回復
+
+из|of|/|/
+героев|heroes|名角色|人
+мотивов|motives|个动机|個のモチーフ
+Состав|Lineup|当前队伍|編成
+Сохранить сборку|Save build|保存方案|ビルドを保存
+Из моих вещей|Use my items|从库存搭配|所持品から提案
+В отряде|In party|队伍中|編成中
+В резерве|Reserve|后备|控え
+В отряд|Add to team|加入队伍|編成に追加
+Не указан|Not set|未设定|未設定
+Не выбрано|None selected|未选择|未選択
+Карточка|Details|详情|詳細
+Ступень|Tier|阶段|ランク
+Ур.|Lv.|等级|Lv.
+Скорость зарядки ульты|Ultimate charge efficiency|终结技充能效率|必殺技チャージ効率
+Крит. урон резонанса|Resonance CRIT DMG|共鸣暴击伤害|共鳴会心ダメージ
+Шанс крита резонанса|Resonance CRIT|共鸣暴击率|共鳴会心率
+Крит. урон|CRIT DMG|暴击伤害|会心ダメージ
+Шанс крита|CRIT rate|暴击率|会心率
+Эффективность пробития|Break Exploit|击破效率|撃破効率
+Урон пробития|Break DMG|击破伤害|撃破ダメージ
+Бонус лечения|Healing Bonus|治疗加成|回復効果
+Заряженная атака|Charged Attack|蓄力攻击|溜め攻撃
+Добивание при возможности|Execute if available|可用时处决|可能なら追撃
+смена героя|swap|切换角色|交代
+Урон Игнис|Ignis DMG|火属性伤害|炎ダメージ
+Урон Глацис|Glacies DMG|冰属性伤害|氷ダメージ
+Урон Альба|Alba DMG|光属性伤害|光ダメージ
+Урон Фульмен|Fulmen DMG|雷属性伤害|雷ダメージ
+Урон Ферруго|Ferrugo DMG|锈蚀伤害|腐食ダメージ
+Урон Гравитас|Gravitas DMG|重力伤害|重力ダメージ
+Урон Радиатио|Radiatio DMG|辐射伤害|放射ダメージ
+Отряд|Team|队伍|チーム
+Условие|Requires|条件|条件
+Атака героев Игнис|Ignis ally ATK|火属性队友攻击力|炎属性の味方の攻撃力
+Мощность отряда|Team power|队伍功率|チーム出力
+Нет мотива|No motive|无动机|モチーフなし
+Добавить героя|Add hero|添加角色|キャラ追加
+Подходящие мотивы появятся в списке, когда ты отметишь их в коллекции. Мотивы других участников отряда скрыты.|Mark compatible motives in your collection. Motives used by teammates are hidden.|请在收藏中标记适用的动机。队友使用中的动机已隐藏。|所持一覧で対応するモチーフを選択してください。味方が使用中のものは非表示です。
+4 предмета|4 pieces|4件|4点
+4 предметов|4 pieces|4件|4点
+4 шт.|4 pcs|4件|4点
+Бонус 4 предметов|4-piece bonus|四件套效果|4点セット効果
+Заметка о сборке|Build note|方案笔记|ビルドメモ
+Например, поднять ульту до 8 уровня…|For example, level the Ultimate to 8…|例如，把终结技升到8级…|例：必殺技をレベル8に…
+Пополнить коллекцию|Manage inventory|管理收藏|所持品を管理
+Рекомендации|Recommendations|推荐|おすすめ
+Источник|Source|来源|出典
+Из твоей коллекции|From your collection|来自收藏|所持品から
+Выбрано|Equipped|已装备|装備中
+Поставить|Equip|装备|装備
+Входит в рейтинг для этого героя.|Ranked for this hero.|已列入该角色的推荐。|このキャラの推奨品です。
+Подходит по типу и стилю игры. Временный вариант.|A starter pick for this role and playstyle.|适合该定位与玩法的过渡选择。|役割に合う序盤向けの選択です。
+Совпадает тип мотива. Сверь условие эффекта с навыками героя.|The identity matches. Check how the effect triggers.|身份匹配，请核对触发条件。|タイプ一致。発動条件を確認してください。
+Свободных мотивов подходящего типа нет.|No compatible motive available.|没有可用的匹配动机。|使用できる対応モチーフがありません。
+Сравнить с другими мотивами|Compare other motives|对比其他动机|モチーフ比較
+В скобках — разница с выбранным мотивом на текущих уровнях.|Parentheses show the difference at current levels.|括号为当前等级下的差值。|括弧内は現在のレベルでの差です。
+Показаны характеристики на указанных уровнях.|Stats at selected levels.|显示指定等级的属性。|指定レベルの数値です。
+Приоритет характеристик|Stat priority|属性优先级|優先能力
+Мотивы на перспективу|Target motives|目标动机|目標モチーフ
+Комплект и озарение|Set and epiphany|套装和顿悟|セットとひらめき
+Варианты катализаторов|Catalyst options|催化剂选项|触媒候補
+Прокачка навыков|Skill order|技能优先级|スキル優先度
+Пример ротации|Sample rotation|参考连招|操作例
+Рейтинг вики учитывает указанные ступени. Автоподбор использует только отмеченные вещи, результат не является расчётом урона.|Wiki rankings use the listed tiers. Suggestions use owned items and do not simulate damage.|攻略排名基于标注的阶段。仅推荐已拥有的道具，不模拟伤害。|記載ランクの評価です。提案は所持品のみで、ダメージの試算は含みません。
+В справочнике ещё нет подробной сборки этого героя.|No detailed build available.|暂无详细方案。|詳細ビルドは未掲載です。
+Данные героя|Hero data|角色数据|キャラデータ
+Обновить героя|Refresh hero|更新角色|キャラ更新
+ступ.|tier|阶|ランク
+Герои|Heroes|角色|キャラ
+Мотивы|Motives|动机|モチーフ
+Комплекты|Sets|套装|セット
+Озарения|Epiphanies|顿悟|ひらめき
+Катализаторы|Catalysts|催化剂|触媒
+Нажми «Нет», чтобы добавить находку. Нажми «Есть», чтобы убрать её из подбора.|Click Missing to add something or Owned to remove it from suggestions.|点击「未拥有」添加，点击「已拥有」从推荐中移除。|「未所持」で追加、「所持」で候補から外します。
+Поиск по названию или эффекту|Search name or effect|搜索名称或效果|名前・効果で検索
+Все|All|全部|すべて
+Есть у меня|Owned|已拥有|所持品
+Пока нет|Not owned|未拥有|未所持
+Все типы|All types|所有类型|全タイプ
+Любая редкость|All rarities|全部稀有度|全レア度
+Сбросить|Reset|重置|リセット
+Найдено|Found|已找到|発見
+Исключённых героев можно использовать вручную.|Excluded heroes can be picked manually.|排除的角色可手动选择。|除外キャラも手動で編成できます。
+Нажми «Подробнее», чтобы выбрать уровень и ступень.|Open Details to set level and tier.|点击详情设置等级和阶段。|詳細でレベルとランクを設定。
+Отмечай полный комплект из четырёх предметов.|Mark complete four-piece sets.|请标记完整四件套。|4点揃ったセットを登録。
+Нажми «Подробнее», чтобы посмотреть данные.|Open Details for more info.|点击详情查看更多信息。|詳細を開いて確認。
+Есть|Owned|已拥有|所持
+Нет|Missing|未拥有|未所持
+Подробнее|Details|详情|詳細
+Билд|Build|方案|ビルド
+Вне подбора|Excluded|已排除|除外
+В подборе|Included|参与配队|対象
+Открыть билд|Open build|打开方案|ビルドを開く
+Сменить облик|Swap appearance|切换外观|外見変更
+Совместимые герои в коллекции|Compatible owned heroes|已拥有的适用角色|対応する所持キャラ
+В рекомендациях|Recommended for|推荐角色|おすすめキャラ
+Нет совпадения в рейтинге|No ranked match|无匹配推荐|該当なし
+Обновить карточку|Refresh details|更新详情|詳細を更新
+Своё название в игре|Custom game name|自定义名称|名前を変更
+Сохранить название|Save name|保存名称|名前を保存
+Характеристики 5★|5★ stats|五星属性|星5の数値
+на макс. ур.|at max level|满级|最大時
+Приоритеты пока не указаны|No priorities yet|暂无优先级|優先度未掲載
+Пока нет|Not owned|暂无|未所持
+Ничего не найдено. Измени фильтры.|No matches. Change the filters.|没有结果，请修改筛选。|該当なし。条件を変更してください。
+Разрешить подбор|Include in teams|加入推荐|候補に戻す
+Исключить из подбора|Exclude from teams|排除推荐|候補から除外
+Мои сборки|Saved builds|我的方案|保存済みビルド
+Сохраняй состав, выбранные предметы и заметки. Уровни мотивов общие для всех сборок.|Save teams, gear and notes. Motive levels are shared across builds.|保存队伍、装备和笔记。动机等级在所有方案间共享。|編成、装備、メモを保存。モチーフレベルは共通です。
+Сохранить текущую|Save current|保存当前方案|現在の編成を保存
+Скачать профиль|Export profile|导出档案|プロフィール出力
+Нет в коллекции|Not owned|未拥有|未所持
+Пока нет сохранённых сборок|No saved builds yet|暂无已保存的方案|保存したビルドはありません
+Добавь текущий отряд, чтобы вернуться к нему после экспериментов.|Save your current team before trying another.|尝试其他阵容前可保存当前队伍。|試す前に今の編成を保存しましょう。
+Новая сборка|New build|新方案|新しいビルド
+Название|Name|名称|名前
+Сохраняется только текущая четвёрка. Герои в резерве сохраняются в профиле автоматически.|Only the current party is saved here. Bench heroes stay in your profile.|仅保存当前队伍。后备角色保留在档案中。|現在の編成を保存します。控えはプロフィールに残ります。
+Сохранить|Save|保存|保存
+Удалить|Delete|删除|削除
+Загрузить|Load|载入|読込
+Сборка сохранена|Build saved|方案已保存|保存しました
+Сборка загружена|Build loaded|方案已载入|読み込みました
+Выбери героев|Choose heroes|选择角色|キャラを選択
+Отметь хотя бы одного в коллекции.|Mark a hero in your collection first.|请先标记至少一名角色。|所持キャラを登録してください。
+Открыть коллекцию|Open collection|打开收藏|所持一覧を開く
+Личный профиль|Local profile|本地档案|ローカルプロフィール
+Изменения сохраняются на этом компьютере. Коллекция не связана с игровым аккаунтом.|Your profile stays on this computer and is independent of your game account.|数据保存在本机，与游戏账户无关联。|この端末に保存されます。ゲームとは連携していません。
+Скачать копию|Export backup|导出备份|バックアップ
+Импорт из файла|Import file|从文件导入|ファイル読込
+Справочник Silver Palace Wiki|Silver Palace Wiki|Silver Palace Wiki|Silver Palace Wiki
+Обновление запрашивает через интернет пять каталогов, билды текущего отряда и подробности отмеченных мотивов. Другие карточки обновляются отдельно. Заметки и файлы профиля остаются на компьютере.|Refresh downloads five lists, the team's builds and owned motive details. Other entries update separately. Notes and profiles stay on this device.|联网更新五个目录、当前队伍和已有动机。其他详情单独更新。档案和笔记留在本地。|5つの一覧、現在の編成と所持モチーフの詳細を取得。他の項目は個別更新。メモとプロフィールは端末に残ります。
+Полное обновление|Full refresh|完整更新|全体更新
+Последняя загрузка|Last download|最近下载|前回の取得
+Обновить из сети|Refresh online|联网更新|オンライン更新
+Перевод названий и эффектов авторский. При расхождениях ориентируйся на описание в игре. Рейтинги вики учитывают тестовые данные Prydwen.|Unofficial translations. Check in-game descriptions. Wiki rankings include Prydwen test data.|非官方翻译，请以游戏内说明为准。攻略含Prydwen测试数据。|非公式訳です。ゲーム内の表記を優先してください。評価にはPrydwenの試験データを含みます。
+Мотивы и катализаторы считаются в одном экземпляре. Для комплектов и озарений учитывается доступность вида. Мощность катализаторов по слотам — 1, 2 и 4. Подбор комплектов и озарений при отсутствии рекомендованных опирается на совпадение характеристик. Условия эффектов проверяй в игре.|Each motive and catalyst is counted once. Sets and epiphanies track ownership by type. Catalyst slots cost 1, 2 and 4 power. Alternatives use matching stats. Check effect requirements in game.|动机和催化剂各计一份，套装和顿悟按种类记录。槽位消耗1、2、4点功率。备选按属性匹配，请核对触发条件。|モチーフと触媒は各1個。セットとひらめきは種類で管理。枠の消費は1、2、4。代替装備は能力値で選択。条件はゲーム内で確認。
+Закрыть программу|Exit app|退出程序|終了
+Готово|Done|完成|完了
+Кого учитывать|Include heroes|可用角色|対象キャラ
+Отмеченные герои доступны для автоподбора.|Checked heroes are included in suggestions.|已选角色可参与自动配队。|選択したキャラを自動編成に使用します。
+Сними отметку, чтобы освободить место. Первый герой будет главным.|Uncheck a hero to free a slot. The first is the lead.|取消选择以腾出空位。第一位为核心。|解除して枠を空けます。先頭がリーダーです。
+Исключён|Excluded|已排除|除外
+Применить|Apply|应用|適用
+Отмена|Cancel|取消|キャンセル
+Вариант для|Suggestion for|推荐方案|候補
+Предложение учитывает свободные вещи. Пустое место означает, что подходящего предмета нет.|Suggestions use free items. Blank means no match.|仅使用闲置物品。空位表示无匹配道具。|空き装備を使用。該当なしの場合は空欄です。
+База от|Database|数据日期|データ
+Данные и резервная копия|Data and backup|数据与备份|データとバックアップ
+Неофициальный планировщик · Перевод названий приблизительный|Unofficial planner · Names are approximate|非官方规划器 · 名称仅供参考|非公式プランナー · 名称は仮訳
+Иллюстрации и карта © правообладатели Silver Palace|Artwork and map © Silver Palace rights holders|插图与地图版权归 Silver Palace 权利人所有|画像と地図 © Silver Palace 権利者
+Карта Сильвернии|Silvernia map|银城地图|シルヴァニアの地図
+Город|City|城区|市街
+Центральное кольцо|Central ring|中央环|中央環状区
+Южный квартал|South district|南区|南地区
+Северный квартал|North district|北区|北地区
+Луга|Meadow|草地|草原
+Найти категорию|Find category|搜索类别|カテゴリー検索
+Снять все|Clear all|全不选|全解除
+Сброс|Reset|重置|リセット
+Метка|Pin|标记|ピン
+Скрывать найденное|Hide found|隐藏已找到|発見済みを隠す
+Поверх игры|Float over game|悬浮窗|最前面
+Название метки|Pin name|标记名称|ピンの名前
+Добавить|Add|添加|追加
+Вернуть|Restore|还原|戻す
+Ориентиры|Landmarks|地标|目印
+Коллекции|Collectibles|收集品|収集品
+Ресурсы|Resources|资源|資源
+События|Events|事件|イベント
+Места сбора|Gathering sites|采集点|採集所
+Сундуки|Chests|宝箱|宝箱
+Праздничные сундуки|Festive chests|节日宝箱|祝祭の宝箱
+Потерянные посылки|Lost packages|遗失包裹|紛失した荷物
+Унции|Ounces|银盎司|オンス
+Документы и редкости|Documents and curios|文档与珍品|文書と珍品
+Еда и припасы|Food and supplies|食物与补给|食料と物資
+Головоломки|Puzzles|谜题|パズル
+Почтовые ящики|Mailboxes|邮箱|郵便ポスト
+Уличные слухи|Street gossip|街头传闻|街の噂
+Прилив скверны|Corrupting Tide|腐蚀之潮|汚染の潮
+Сильные противники|Elite enemies|强敌|強敵
+Очистка заражения|Cleanup|清理污染|汚染除去
+Спасение заложников|Rescue|解救人质|人質救出
+Патрули|Patrols|巡逻|巡回
+Особые поручения|Special requests|特殊委托|特別任務
+Общие кошмары|Shared nightmares|共同梦魇|共通の悪夢
+Заказы|Commissions|委托|依頼
+Телепорты|Cognito Pins|传送点|転移地点
+Входы в канализацию|Sewer entrances|下水道入口|下水道入口
+Магазины|Shops|商店|ショップ
+Торговые автоматы|Vending machines|自动售货机|自動販売機
+Достопримечательности|Places of interest|景点|名所
+Мои метки|My pins|我的标记|自分のピン
+Нажми на точку, чтобы увидеть действия. Цифрами отмечены группы.|Select a point for actions. Numbers indicate groups.|点击地点查看操作。数字表示多个地点。|地点を選んで操作。数字はグループです。
+Колесо или щипок меняет масштаб. Перетащи карту, нажми на группу для приближения или выбери точку, чтобы отметить находку. Прогресс хранится в профиле. Данные вики могут отличаться от игры.|Use the wheel or pinch to zoom. Drag to move. Click a group to zoom in or mark a point as found. Progress saves to your profile. Wiki data may differ from the game.|滚轮或双指缩放，拖动平移。点击分组放大，选择地点标记为已找到。进度保存在档案中。数据可能与游戏不同。|ホイールまたはピンチで拡大し、ドラッグで移動。グループを押して拡大、地点を押して記録。進行は保存されます。実際と異なる場合があります。
+Снять отметку|Unmark|取消标记|解除
+Удалить метку|Delete pin|删除标记|ピン削除
+Выбери место на карте|Pick a location|选择位置|位置を選択
+Карта в отдельном окне|Map opened separately|地图在独立窗口中|別ウィンドウに表示中
+Фильтры слева продолжают работать.|Filters still work here.|左侧筛选仍有效。|フィルターは引き続き使えます。
+Вернуть карту|Return map|恢复地图|地図を戻す
+точек|points|点|地点
+Телепорт|Cognito Pin|传送点|転移地点
+м по прямой|m in a straight line|米直线距离|m（直線）
+На этом уровне ничего не найдено.|No match on this floor.|本层没有结果。|該当なし。
+Загрузка карты…|Loading map…|加载地图…|地図読込中…
+Первая фаза|Skill: Phase 1|技能第一阶段|スキル第1段階
+Серия выстрелов|Consecutive Shots|连续射击|連射
+Багровое цветение|Crimson Bloom DMG|绯红绽放|紅の開花
+Удар парой дубинок|Skill: Dual Truncheons DMG|双棍打击|二刀打撃
+Удар в прыжке|Skill: Leaping Strike|跳跃打击|跳躍攻撃
+Заряженный выстрел|Charged Shot DMG|蓄力射击|溜め撃ち
+Урон закалки|Quenched DMG|淬火伤害|焼入れダメージ
+Тихое шампанское|Still Champagne|静谧香槟|静かなシャンパン
+Тройной выстрел|Damage per Triple Steel Shot|三重射击|三連射
+Уже выбрано четыре героя. Сначала освободи место.|Remove a hero to free a slot first.|请先腾出一个空位。|先に枠を空けてください。
+Удалить сохранённую сборку|Delete saved build|删除方案|保存済みビルドを削除
+Профиль ещё не сохранён. Скачай резервную копию.|Profile not saved yet. Export a backup.|档案尚未保存，请备份。|未保存です。バックアップしてください。
+Обновление ещё идёт. Завершить программу?|Update in progress. Exit?|正在更新，是否退出？|更新中です。終了しますか？
+Заменить текущую коллекцию и сохранённые сборки данными из файла?|Replace the current profile with this backup?|用备份替换当前档案？|現在のデータを置き換えますか？
+Не удалось восстановить профиль. Проверь файл и версию данных.|Cannot import this profile. Check the file and version.|无法导入，请检查文件和版本。|読込失敗。ファイルとバージョンを確認してください。
+Работа завершена. Вкладку можно закрыть.|Stopped. You can close this tab.|已退出，可关闭此标签页。|終了しました。タブを閉じられます。
+Сначала собери отряд|Build your team first|请先组队|先に編成してください
+Мотив выбран|Motive equipped|已装备动机|モチーフを装備
+Экипировка обновлена|Equipment updated|已更新装备|装備を更新しました
+Профиль восстановлен|Profile restored|档案已恢复|復元しました
+добавлено|added|已添加|追加済み
+убрано|removed|已移除|解除済み
+Обновлено страниц: # из #.|Updated #1 of #2 pages.|已更新#1/#2页。|#2ページ中#1ページ更新。
+Сеть недоступна. Остались локальные данные.|Offline. Using saved data.|离线，使用本地数据。|オフライン。保存済みデータを使用中。
+На отряд доступно только 14 единиц мощности|Team limit is 14 power|全队功率上限为14|チーム出力の上限は14です
+Сначала верни недостающих героев в коллекцию|Restore the missing heroes first|请先恢复缺少的角色|先に不足キャラを追加
+Не удалось открыть окно. Разреши режим «Картинка в картинке» или используй карту в этой вкладке.|Allow picture-in-picture or use the map here.|请允许画中画模式或在本页使用地图。|ピクチャーインピクチャーを許可するかこのタブで使ってください。
+Для окна поверх игры открой планировщик в актуальном Chrome или Edge.|Use a recent Chrome or Edge for a floating window.|悬浮窗需要新版Chrome或Edge。|最新のChromeかEdgeをお使いください。
+Персонажи|Characters|角色|キャラ
+Несколько точек рядом. Найденные можно скрыть.|Several points overlap. Hide found points.|地点重叠，可隐藏已找到的地点。|地点が重複しています。発見済みを隠せます。
+Сеанс завершён. Открой программу заново.|Session ended. Restart the app.|会话已结束，请重新启动。|セッション終了。再起動してください。
+Пропущено недоступных вещей|Unavailable items skipped|已跳过不可用物品|所持していないため除外
+Не указана|Unknown|未知|不明
+
+Моргана|Morgane|摩根|モルガナ
+Тинсли|Tinsley|婷婷莉|ティンズリー
+Скинк|Skink|斯金克|スキンク
+Сьюзен|Susan|苏珊|スーザン
+Фейс|Feys|菲丝|フェイス
+Корделия|Cordelia|科迪莉亚|コーデリア
+Золушка|Cinderella|灰姑娘|シンデレラ
+Синтия II|Cynthia II|辛西娅Ⅱ|シンシアⅡ
+Детектив|Detective|侦探|探偵
+Рекс|Rex|雷克斯|レックス
+Красная Роза|Red Rose|红玫瑰|赤い薔薇
+Капитан Бабах|Captain Kaboom|爆破队长|カブーム船長
+Бентам|Bentham|边沁|ベンサム
+Гримм|Grimm|格林|グリム
+Грация|Gratia|格拉蒂亚|グラティア
+Аргос|Argos|阿尔戈斯|アルゴス
+Фирто|Firtho|菲尔托|フィルト
+Альф|Alf|阿尔芙|アルフ
+Лорин|Lorin|洛林|ローリン
+Гуча|Gucia|古查|グチャ
+Бунзен|Bunsen|本生|ブンゼン
+Тайна двойника|The Doppelganger Mystery|分身之谜|分身の謎
+Тайна рыцарства|The Chivalry Mystery|骑士道之谜|騎士道の謎
+Тайна горящего камня|The Burning Stone Mystery|燃石之谜|燃える石の謎
+Тайна кровавой бойни|The Bloodbath Mystery|血宴之谜|血の惨劇の謎
+Тайна грёз|The Daydream Mystery|白日梦之谜|白昼夢の謎
+Тайна указа|The Ordinance Mystery|法令之谜|法令の謎
+Тайна любви и смерти|The Love and Death Mystery|爱与死之谜|愛と死の謎
+Тайна неизвестного механизма|The Unrecognised Gear Mystery|无名齿轮之谜|未知の歯車の謎
+Тайна Русалочки|The Little Mermaid Mystery|小美人鱼之谜|人魚姫の謎
+Тайна Золушки|The Cinderella Mystery|灰姑娘之谜|シンデレラの謎
+Тайна Красной Шапочки|The Little Red Riding Hood Mystery|小红帽之谜|赤ずきんの謎
+Тайна Спящей красавицы|The Sleeping Beauty Mystery|睡美人之谜|眠り姫の謎
+Тайна Белоснежки|The Snow White Mystery|白雪公主之谜|白雪姫の謎
+Тайна Питера Пэна|The Peter Pan Mystery|彼得潘之谜|ピーターパンの謎
+Тайна любопытства|The Curiosity Mystery|好奇心之谜|好奇心の謎
+Тайна сердцебиения|The Heart Rate Mystery|心跳之谜|鼓動の謎
+Тайна офиса|The Office Mystery|办公室之谜|オフィスの謎
+Тайна башни из слоновой кости|The Ivory Tower Mystery|象牙塔之谜|象牙の塔の謎
+Тайна двуличия|The Duplicity Mystery|两面性之谜|二面性の謎
+Тайна формализма|The Formalism Mystery|形式主义之谜|形式主義の謎
+Тайна юности|The Adolescence Mystery|青春之谜|青春の謎
+Тайна будущих взрослых|The Would-Be Adult Mystery|准大人之谜|大人の卵の謎
+Тайна фотовспышки|The Flashbulb Mystery|闪光灯之谜|閃光の謎
+Тайна переплетённых судеб|The Entwined Fates Mystery|交织命运之谜|絡み合う運命の謎
+Тайна хитрых уловок|The Clever Tricks Mystery|巧计之谜|巧妙な罠の謎
+Тайна тихого дождя|The Silent Rain Mystery|细雨之谜|静かな雨の謎
+Тайна пустых доспехов|The Empty Armour Mystery|空铠之谜|空の鎧の謎
+Тайна забытого святого|The Bygone Saint Mystery|遗忘圣徒之谜|忘れられた聖人の謎
+Тайна чешуйчатого странника|The Scaled Sojourner Mystery|鳞甲旅人之谜|鱗の旅人の謎
+Тайна бессмертной плоти|The Undying Flesh Mystery|不朽血肉之谜|不滅の肉体の謎
+Тайна преследуемого охотника|The Hunted Hunter Mystery|被猎的猎人之谜|追われる狩人の謎
+Тайна бездушия|The Soulless Mystery|无魂之谜|無情の謎
+Тайна процветания|The Prosperity Mystery|繁荣之谜|繁栄の謎
+Тайна механических творений|The Mechanical Creations Mystery|机械造物之谜|機械仕掛けの謎
+Тайна украденного серебра|The Stolen Silver Mystery|失窃白银之谜|盗まれた銀の謎
+Тайна дикой троицы|The Wild Ones Mystery|狂野三人组之谜|荒くれ三人組の謎
+Тайна тонких стежков|The Fine Stitches Mystery|细密针脚之谜|細かな縫い目の謎
+Тайна праздничных напитков|The Festival Drinks Mystery|节庆饮品之谜|祝祭の飲み物の謎
+Тайна колдовства|The Conjuring Mystery|魔术之谜|奇術の謎
+Тайна праматери|The Primordial Mother Mystery|始祖母之谜|始祖母の謎
+Тайна ритуала пробуждения|The Rite of Awakening Mystery|觉醒仪式之谜|覚醒の儀式の謎
+Тайна зарытого гроба|The Buried Coffin Mystery|埋藏的棺木之谜|埋めた棺の謎
+Тайна увядающих фиалок|The Withering Violets Mystery|凋零紫罗兰之谜|枯れるスミレの謎
+Тайна птенца|The Hatching Fledgling Mystery|雏鸟之谜|雛の謎
+Тайна глаза охотника|The Hunting Eye Mystery|猎眼之谜|狩人の眼の謎
+Тайна вечности|The Evermore Mystery|永恒之谜|永遠の謎
+Тайна чертогов разума|The Mind Palace Mystery|思维殿堂之谜|記憶の宮殿の謎
+Тайна крыльев среди башен|The Wingbeats Among Towers Mystery|塔间振翅之谜|塔を舞う翼の謎
+Тайна трудолюбивых пчёл|The Toiling Bees Mystery|勤劳蜜蜂之谜|働き蜂の謎
+Тайна знакомого силуэта|The Remembered Figure Mystery|熟悉的身影之谜|見覚えのある影の謎
+Тайна ясности|The Lucidity Mystery|清醒之谜|明晰さの謎
+Тайна воскрешения|The Resurrection Mystery|复苏之谜|復活の謎
+Тайна пепла|The Burned to Cinders Mystery|灰烬之谜|灰の謎
+Тайна монет|The Coin Mystery|硬币之谜|硬貨の謎
+Тайна богатства|The Richness Mystery|富足之谜|富の謎
+Тайна отклонения|The Aberrant Mystery|异常之谜|逸脱の謎
+Тайна защиты|The Protection Mystery|守护之谜|守護の謎
+Тайна пули|The Bullet Mystery|子弹之谜|弾丸の謎
+Тайна рассеянности|The Fatuity Mystery|走神之谜|不注意の謎
+Тайна вопля|The Bellowing Mystery|呐喊之谜|叫びの謎
+Тайна клешней|The Pincers Mystery|螯钳之谜|鋏の謎
+Тайна бешеной скорости|The Furious Speed Mystery|极速之谜|猛速の謎
+Тайна тихих песен|The Soft Songs Mystery|轻歌之谜|静かな歌の謎
+Тайна ветра клинка|The Blade Wind Mystery|刃风之谜|刃風の謎
+Тайна богатого вкуса|The Rich Fragrance Mystery|浓香之谜|芳香の謎
+Тайна оборванного хвоста|The Tailbreak Mystery|断尾之谜|切れた尾の謎
+Тайна запечатанной судьбы|The Sealed Fortune Mystery|封印的命运之谜|封じられた運命の謎
+Тайна пушечного огня|The Cannon Fire Mystery|炮火之谜|砲火の謎
+Тайна теневого культа|The Shadowed Cult Mystery|暗影教团之谜|影の教団の謎
+Тайна непризнанной заслуги|The Unsung Merit Mystery|无名功绩之谜|隠れた功績の謎
+Тайна ларца с сокровищами|The Treasure Casket Mystery|宝箱之谜|宝箱の謎
+Божественное право королевы|Queen's Divine Right|女王神权|女王の神権
+Служить и защищать|To Serve and Protect|服务与守护|奉仕と守護
+Кодекс вассала|Retainer's Code|家臣守则|従者の掟
+Предсеребряный свет|The Pre-Argent Light|银前之光|銀以前の光
+Клятва Гиппократа|Hippocratic Oath|希波克拉底誓言|ヒポクラテスの誓い
+Шестерни города|Cogs of the City|城市齿轮|都市の歯車
+Иллюзия жизни|Illusion of Life|生命幻象|生命の幻影
+Избранность|Elitism|精英主义|選民意識
+Мудрость веков|Centuries of Wisdom|百年智慧|百年の知恵
+Эй, Джек|Hey, Jack|嘿，杰克|よう、ジャック
+Охотник и добыча|The Hunter and the Hunted|猎人与猎物|狩人と獲物
+Шёпот духов|Séance Whispers|降灵低语|降霊の囁き
+Угли и пламя|Embers and Flame|余烬与烈焰|残り火と炎
+Союз городских низов|City Grime Alliance|城市尘埃联盟|裏通りの同盟
+С серебряной ложкой|Born With a Silver Spoon|含银匙出生|銀の匙
+Флора и судьба|Flora and Fate|花与命运|花と運命
+Кровная вражда|Bloodline Feud|血脉之仇|血族の確執
+Золушка|Cinderella|灰姑娘|シンデレラ
+Смерть чиновника|Death of a Clerk|小公务员之死|役人の死
+Бриллиантовое ожерелье|Diamond Necklace|钻石项链|ダイヤの首飾り
+Прощай, век рыцарства|Farewell, Chivalrous Age|永别骑士时代|さらば騎士の時代
+Лесть и честность|Flattery and Honesty|奉承与诚实|お世辞と誠実
+Разочарования юности|Frustrations of Youth|青春的烦恼|若き日の悩み
+Убить то, что любишь|Killing That Which You Love|杀死所爱|愛するものを殺す
+Воскрешённое чудовище|Resurrected Monstrosity|复生的怪物|蘇る怪物
+Возвращение из преисподней|Return From the Underworld|冥界归来|冥界からの帰還
+Песнь паладина|Song of the Paladin|圣骑士之歌|聖騎士の歌
+Луговой цирюльник|The Barber of Meadow|草地理发师|草原の理髪師
+Рассказ потерпевшего крушение|The Castaway's Tale|漂流者的故事|漂流者の物語
+Граф пещеры|The Count of the Cavern|洞窟伯爵|洞窟の伯爵
+Проклятая гончая|The Cursed Hound|诅咒猎犬|呪われた猟犬
+Падение дома Гнили|The Fall of the House of Rot|腐朽之屋的倒塌|腐敗の館の崩壊
+Лопатки героя|The Hero's Shoulder Blades|英雄的肩胛骨|英雄の肩甲骨
+Последний лист|The Last Leaf|最后一片叶子|最後の一葉
+Превращение|The Metamorphosis|变形记|変身
+Убийства на улице Морг|The Murders in Morgue Street|莫格街凶杀案|モルグ街の殺人
+Цена безопасного пути|The Price of Safe Passage|安全通行的代价|通行の代償
+Священник и похититель хлеба|The Priest and the Bread Thief|牧师与偷面包的人|司祭とパン泥棒
+Красные башмачки|The Red Shoes|红舞鞋|赤い靴
+Меч Сильвернии|The Sword in Silvernia|银城之剑|銀の都の剣
+Трагедия человека|The Tragedy of Man|人的悲剧|人間の悲劇
+Громовой удар|Thunderous Strike|雷霆一击|雷霆の一撃
+Пока смерть не разлучит нас|Till Death Do Us Part|至死不渝|死がふたりを分かつまで
+Корона злодея|Villainous Crown|恶人之冠|悪人の冠
+Белый зверь глубин|White Beast of the Deep|深海白兽|深海の白獣
+Вольфрамит|Wolframite|黑钨矿|鉄マンガン重石
+Зелёный купорос|Green Vitriol|绿矾|緑礬
+Лотосовый агат|Lotus Agate|莲花玛瑙|蓮の瑪瑙
+Золотой топаз|Golden Topaz|金黄玉|ゴールドトパーズ
+Титанит|Titanite|榍石|チタン石
+Звёздный блеск|Starbrite|星辉石|星輝石
+Турмалин|Tourmaline|碧玺|トルマリン
+Очищенный турмалин|Refined Tourmaline|精炼碧玺|精製トルマリン
+Золотой песок|Aurum Sand|金沙|砂金
+Огненные соли|Blaze Salts|烈焰盐|炎の塩
+Галмей|Galmei|炉甘石|カラミン
+Родонит|Rhodonite|蔷薇辉石|ばら輝石
+Асфальтний|Asphaltnium|沥青矿|アスファルト鉱
+Флуоресцентный уран|Fluorescent Uranium|荧光铀|蛍光ウラン
+Тигровый глаз|Tiger's Eye|虎眼石|タイガーアイ
+Жемчужина ночного сияния|Nightshine Pearl|夜明珠|夜光真珠
+Известняк|Limestone|石灰岩|石灰岩
+Гексоген|Hexogen|黑索金|ヘキソーゲン
+Тяжёлый чёрный свинец|Heavy Black Lead|重黑铅|重黒鉛
+Концентрированная азотная кислота|Concentrated Nitric Acid|浓硝酸|濃硝酸
+Галенит|Galena|方铅矿|方鉛鉱
+Инстинкт героя|Hero's Instinct|英雄的本能|英雄の本能
+Проницательность героя|Hero's Insight|英雄的洞察|英雄の洞察
+Испытание героя|Hero's Gauntlet|英雄的试炼|英雄の試練
+Наследие героя|Hero's Legacy|英雄的传承|英雄の遺産
+Инстинкт стража|Guardian's Instinct|守护者的本能|守護者の本能
+Проницательность стража|Guardian's Insight|守护者的洞察|守護者の洞察
+Испытание стража|Guardian's Gauntlet|守护者的试炼|守護者の試練
+Наследие стража|Guardian's Legacy|守护者的传承|守護者の遺産
+Инстинкт преступника|Outlaw's Instinct|罪犯的本能|無法者の本能
+Проницательность преступника|Outlaw's Insight|罪犯的洞察|無法者の洞察
+Испытание преступника|Outlaw's Gauntlet|罪犯的试炼|無法者の試練
+Наследие преступника|Outlaw's Legacy|罪犯的传承|無法者の遺産
+Инстинкт жертвы|Victim's Instinct|受害者的本能|被害者の本能
+Проницательность жертвы|Victim's Insight|受害者的洞察|被害者の洞察
+Испытание жертвы|Victim's Gauntlet|受害者的试炼|被害者の試練
+Наследие жертвы|Victim's Legacy|受害者的传承|被害者の遺産
+Инстинкт спасителя|Saviour's Instinct|救赎者的本能|救済者の本能
+Проницательность спасителя|Saviour's Insight|救赎者的洞察|救済者の洞察
+Испытание спасителя|Saviour's Gauntlet|救赎者的试炼|救済者の試練
+Наследие спасителя|Saviour's Legacy|救赎者的传承|救済者の遺産
+Инстинкт свидетеля|Witness's Instinct|见证者的本能|目撃者の本能
+Проницательность свидетеля|Witness's Insight|见证者的洞察|目撃者の洞察
+Испытание свидетеля|Witness's Gauntlet|见证者的试炼|目撃者の試練
+Наследие свидетеля|Witness's Legacy|见证者的传承|目撃者の遺産
+Зарядка ульты|Ultimate charge|终结技充能|必殺技チャージ
+Максимум здоровья|Max HP|生命上限|最大HP
+В течение # с после ульты нанесение урона даёт +# атаки, до # зарядов.|Hits within #1s after Ultimate grant +#2 ATK, up to #3 stacks.|终结技后#1秒内命中，攻击+#2，最多#3层。|必殺技後#1秒間、命中で攻撃力+#2、最大#3重。
+Заряженная атака усиливает обычную атаку и навык на # на # с.|Charged Attack grants +#1 Basic and Skill DMG for #2s.|蓄力后普攻和技能伤害+#1，持续#2秒。|溜め攻撃後#2秒間、通常・スキルダメージ+#1。
+Навык даёт +# к урону Глацис, до # зарядов на # с.|Skill grants +#1 Glacies DMG, up to #2 stacks for #3s.|技能增冰伤#1，最多#2层，持续#3秒。|スキルで氷ダメージ+#1、最大#2重、#3秒。
+Навык даёт +# урона на # с, до # зарядов.|Skill grants +#1 DMG for #2s, up to #3 stacks.|技能增伤#1，持续#2秒，最多#3层。|スキルでダメージ+#1、#2秒、最大#3重。
+Навык даёт +# урона на # с.|Skill grants +#1 DMG for #2s.|技能增伤#1，持续#2秒。|スキルで#2秒間ダメージ+#1。
+Парирование даёт +# урона на # с.|Parry grants +#1 DMG for #2s.|格挡后增伤#1，持续#2秒。|パリィで#2秒間ダメージ+#1。
+Победа над врагом даёт +# урона на # с, до # зарядов.|Defeating an enemy grants +#1 DMG for #2s, up to #3 stacks.|击败敌人后增伤#1，持续#2秒，最多#3层。|敵撃破でダメージ+#1、#2秒、最大#3重。
+Получение урона даёт +# к наносимому урону на # с.|Taking damage grants +#1 DMG for #2s.|受到伤害后增伤#1，持续#2秒。|被弾で#2秒間ダメージ+#1。
+Попадание заряженной атакой даёт +# урона на # с. Повтор обновляет время.|Charged hits grant +#1 DMG for #2s. Repeat to refresh.|蓄力命中后增伤#1，持续#2秒，重复命中刷新。|溜め攻撃命中で#2秒間ダメージ+#1。再発動で延長。
+Попадание обычной атакой даёт +# урона на # с.|Basic hits grant +#1 DMG for #2s.|普攻命中后增伤#1，持续#2秒。|通常攻撃命中で#2秒間ダメージ+#1。
+После # попаданий навыком урон заряженной атаки +# на # с.|After #1 Skill hits, Charged DMG +#2 for #3s.|技能命中#1次后蓄力伤害+#2，持续#3秒。|スキル#1回命中後#3秒間、溜めダメージ+#2。
+После # с вне поля тактическая атака даёт +# к урону навыка на # с.|After #1s off-field, Tactical Assault grants +#2 Skill DMG for #3s.|离场#1秒后战术突袭使技能伤害+#2，持续#3秒。|控え#1秒後の戦術攻撃で#3秒間スキルダメージ+#2。
+После обычной атаки урон заряженной атаки +# на # с.|Basic Attack grants +#1 Charged DMG for #2s.|普攻后蓄力伤害+#1，持续#2秒。|通常攻撃後#2秒間、溜めダメージ+#1。
+После тактической атаки урон Игнис +# на # с.|Tactical Assault grants +#1 Ignis DMG for #2s.|战术突袭后火伤+#1，持续#2秒。|戦術攻撃後#2秒間、炎ダメージ+#1。
+Навык даёт команде +# к урону Игнис на # с, до # зарядов.|Skill grants the team +#1 Ignis DMG for #2s, up to #3 stacks.|技能使全队火伤+#1，持续#2秒，最多#3层。|スキルで味方の炎ダメージ+#1、#2秒、最大#3重。
+При полном здоровье урон +#.|DMG +#1 at full HP.|满血时增伤#1。|HP満タン時ダメージ+#1。
+Применение навыка даёт +# к урону Игнис на # с.|Skill grants +#1 Ignis DMG for #2s.|技能使火伤+#1，持续#2秒。|スキルで#2秒間、炎ダメージ+#1。
+Расход выносливости даёт +# к урону Игнис на # с. До # зарядов.|Spending stamina grants +#1 Ignis DMG for #2s, up to #3 stacks.|消耗体力时火伤+#1，持续#2秒，最多#3层。|スタミナ消費で炎ダメージ+#1、#2秒、最大#3重。
+Тактическая атака даёт # заряда по +# к урону навыка на # с. Каждые # с теряется # заряд.|Tactical Assault gives #1 stacks of +#2 Skill DMG for #3s. Lose #5 every #4s.|战术突袭获得#1层技能伤害加成，每层+#2，持续#3秒，每#4秒失去#5层。|戦術攻撃でスキル強化#1重、各+#2、#3秒。#4秒ごとに#5重減少。
+Тактическая атака даёт +# урона на # с.|Tactical Assault grants +#1 DMG for #2s.|战术突袭增伤#1，持续#2秒。|戦術攻撃で#2秒間ダメージ+#1。
+Тактическая атака усиливает урон Гравитас на # на # с.|Tactical Assault grants +#1 Gravitas DMG for #2s.|战术突袭使重力伤害+#1，持续#2秒。|戦術攻撃で#2秒間重力ダメージ+#1。
+Ульта даёт +# к урону обычной атаки на # с.|Ultimate grants +#1 Basic DMG for #2s.|终结技使普攻伤害+#1，持续#2秒。|必殺技で#2秒間通常ダメージ+#1。
+Ульта даёт ещё +# атаки на # с.|Ultimate grants +#1 ATK for #2s.|终结技使攻击力+#1，持续#2秒。|必殺技で#2秒間攻撃力+#1。
+Урон +# против целей со здоровьем ниже #.|DMG +#1 vs enemies under #2 HP.|对生命低于#2的敌人增伤#1。|HP#2未満の敵にダメージ+#1。
+Урон эффектом резонанса даёт +# урона на # с.|Resonance hits grant +#1 DMG for #2s.|共鸣伤害触发增伤#1，持续#2秒。|共鳴命中で#2秒間ダメージ+#1。
+Успешное уклонение даёт +# урона на # с.|Dodging grants +#1 DMG for #2s.|闪避后增伤#1，持续#2秒。|回避で#2秒間ダメージ+#1。
+В начале боя ещё +# к зарядке на # с.|Extra charge +#1 for #2s at battle start.|开战时充能额外+#1，持续#2秒。|開戦時#2秒間チャージ+#1。
+Лечение даёт отряду +# атаки на # с.|Healing grants the team +#1 ATK for #2s.|治疗后全队攻击力+#1，持续#2秒。|回復で味方の攻撃力+#1、#2秒。
+На поле боя атака +#.|ATK +#1 on field.|在场攻击力+#1。|出場中攻撃力+#1。
+Навык даёт отряду +# атаки на # с.|Skill grants team ATK +#1 for #2s.|技能使全队攻击力+#1，持续#2秒。|スキルで味方の攻撃力+#1、#2秒。
+Навык даёт отряду +# к урону Гравитас на # с, до # зарядов.|Skill grants team Gravitas DMG +#1 for #2s, up to #3 stacks.|技能使全队重力伤害+#1，持续#2秒，最多#3层。|スキルで味方の重力ダメージ+#1、#2秒、最大#3重。
+Навык даёт отряду +# к урону Фульмен на # с, до # зарядов.|Skill grants team Fulmen DMG +#1 for #2s, up to #3 stacks.|技能使全队雷伤+#1，持续#2秒，最多#3层。|スキルで味方の雷ダメージ+#1、#2秒、最大#3重。
+Наложение щита даёт отряду +# атаки на # с.|Shielding grants team ATK +#1 for #2s.|护盾使全队攻击力+#1，持续#2秒。|盾で味方の攻撃力+#1、#2秒。
+Нанесение урона даёт отряду +# атаки на # с, до # зарядов.|Damaging enemies grants team ATK +#1 for #2s, up to #3 stacks.|造成伤害后全队攻击力+#1，持续#2秒，最多#3层。|攻撃命中で味方の攻撃力+#1、#2秒、最大#3重。
+После тактической атаки урон остальных союзников +# на # с.|Tactical Assault boosts other allies' DMG by #1 for #2s.|战术突袭后其他队友增伤#1，持续#2秒。|戦術攻撃で他の味方のダメージ+#1、#2秒。
+При лечении атака отряда +# на # с.|Healing raises team ATK by #1 for #2s.|治疗后全队攻击力+#1，持续#2秒。|回復で味方の攻撃力+#1、#2秒。
+Союзники после своей тактической атаки получают +# атаки, затем +# в секунду до #. Длительность # с.|After Tactical Assault allies gain #1 ATK, then #2 per second up to #3, lasting #4s.|友方战术突袭后攻击力+#1，每秒再+#2，最高#3，持续#4秒。|味方の戦術攻撃で攻撃力+#1、毎秒+#2、上限#3、#4秒。
+Тактическая атака даёт # заряда. Каждая следующая тратит # заряд и даёт атакующему +# атаки на # с.|Tactical Assault grants #1 stacks. Each next one spends #2 and grants #3 ATK for #4s.|战术突袭获得#1层。后续消耗#2层，攻击力+#3，持续#4秒。|戦術攻撃で#1重。次回#2重消費で攻撃力+#3、#4秒。
+Тактическая атака даёт +# атаки на # с.|Tactical Assault grants ATK +#1 for #2s.|战术突袭后攻击力+#1，持续#2秒。|戦術攻撃で攻撃力+#1、#2秒。
+Ульта даёт отряду +# атаки на # с.|Ultimate grants team ATK +#1 for #2s.|终结技使全队攻击力+#1，持续#2秒。|必殺技で味方の攻撃力+#1、#2秒。
+Тактическая атака даёт +# к урону Ферруго на # с.|Tactical Assault grants Ferrugo DMG +#1 for #2s.|战术突袭后锈蚀伤害+#1，持续#2秒。|戦術攻撃で腐食ダメージ+#1、#2秒。
+Урон навыком даёт команде +# атаки на # с, до # зарядов.|Skill hits grant team ATK +#1 for #2s, up to #3 stacks.|技能命中后全队攻击力+#1，持续#2秒，最多#3层。|スキル命中で味方の攻撃力+#1、#2秒、最大#3重。
+Тактическая атака даёт отряду +# атаки на # с.|Tactical Assault grants team ATK +#1 for #2s.|战术突袭使全队攻击力+#1，持续#2秒。|戦術攻撃で味方の攻撃力+#1、#2秒。
+Тактическая атака или навык дают отряду +# атаки на # с, до # зарядов.|Tactical Assault or Skill grants team ATK +#1 for #2s, up to #3 stacks.|战术突袭或技能使全队攻击力+#1，持续#2秒，最多#3层。|戦術攻撃かスキルで味方の攻撃力+#1、#2秒、最大#3重。
+Тактическая атака или ульта дают отряду +# атаки на # с, до # зарядов.|Tactical Assault or Ultimate grants team ATK +#1 for #2s, up to #3 stacks.|战术突袭或终结技使全队攻击力+#1，持续#2秒，最多#3层。|戦術攻撃か必殺技で味方の攻撃力+#1、#2秒、最大#3重。
+Ульта даёт +# атаки на # с.|Ultimate grants ATK +#1 for #2s.|终结技后攻击力+#1，持续#2秒。|必殺技で攻撃力+#1、#2秒。
+Ульта даёт отряду +# к урону Радиатио на # с.|Ultimate grants team Radiatio DMG +#1 for #2s.|终结技使全队辐射伤害+#1，持续#2秒。|必殺技で味方の放射ダメージ+#1、#2秒。
+Урон ультой даёт отряду +# атаки на # с, до # зарядов.|Ultimate hits grant team ATK +#1 for #2s, up to #3 stacks.|终结技命中全队攻击力+#1，持续#2秒，最多#3层。|必殺技命中で味方の攻撃力+#1、#2秒、最大#3重。
+В бою отряд получает +# к зарядке ульты. Получение щита даёт команде +# атаки на # с.|In combat team charge +#1. Getting a shield grants team ATK +#2 for #3s.|战斗中全队充能+#1，获得护盾后全队攻击力+#2，持续#3秒。|戦闘中味方のチャージ+#1。盾獲得で味方の攻撃力+#2、#3秒。
+При лечении отряд получает +# атаки и +# к зарядке ульты на # с, до # зарядов.|Healing grants team ATK +#1 and charge +#2 for #3s, up to #4 stacks.|治疗使全队攻击力+#1，充能+#2，持续#3秒，最多#4层。|回復で味方の攻撃力+#1、チャージ+#2、#3秒、最大#4重。
+Щит даёт отряду +# атаки и +# к скорости зарядки ульты на # с.|Shielding grants team ATK +#1 and charge +#2 for #3s.|护盾使全队攻击力+#1，充能+#2，持续#3秒。|盾で味方の攻撃力+#1、チャージ+#2、#3秒。
+Заряженное попадание даёт +# к пробитию на # с. Попадание навыком даёт +# к урону Альба на # с, до # зарядов.|Charged hits grant +#1 break for #2s. Skill hits grant Alba DMG +#3 for #4s, up to #5 stacks.|蓄力命中击破+#1，持续#2秒。技能命中光伤+#3，持续#4秒，最多#5层。|溜め命中で撃破+#1、#2秒。スキル命中で光ダメージ+#3、#4秒、最大#5重。
+Попадание заряженной атакой даёт +# к урону Радиатио на # с, до # зарядов.|Charged hits grant Radiatio DMG +#1 for #2s, up to #3 stacks.|蓄力命中辐射伤害+#1，持续#2秒，最多#3层。|溜め命中で放射ダメージ+#1、#2秒、最大#3重。
+Уклонение даёт +# к урону Фульмен на # с, до # зарядов.|Dodging grants Fulmen DMG +#1 for #2s, up to #3 stacks.|闪避后雷伤+#1，持续#2秒，最多#3层。|回避で雷ダメージ+#1、#2秒、最大#3重。
+Обычная атака даёт +# к урону Игнис на # с, до # зарядов. Ульта сразу даёт # зарядов. При # зарядах крит. урон +#.|Basic hits grant Ignis DMG +#1 for #2s, up to #3 stacks. Ultimate gives #4 stacks. At #5 stacks, CRIT DMG +#6.|普攻火伤+#1，持续#2秒，最多#3层。终结技获得#4层，达到#5层暴伤+#6。|通常攻撃で炎ダメージ+#1、#2秒、最大#3重。必殺技で#4重獲得。#5重で会心ダメージ+#6。
+Тактическая атака даёт +# к крит. урону резонанса на # с. На поле боя ещё +# к этому урону.|Tactical Assault grants +#1 Resonance CRIT DMG for #2s. Gain another #3 while active.|战术突袭后共鸣暴伤+#1，持续#2秒。在场时再+#3。|戦術攻撃で共鳴会心ダメージ+#1、#2秒。出場中さらに+#3。
+Тратит здоровье для усиления атаки команды при смене героя|Spend HP to buff team ATK on swap|消耗生命，换人时提升全队攻击|HPを消費し交代時に味方の攻撃力を強化
+Усиливает кровотечение, ещё один заряд преданности|Stronger bleed, another Devotion stack|强化流血并增加一层奉献|出血強化、献身を1重追加
+Заменяет потерю здоровья лечением|Converts HP loss into healing|将生命损失转为治疗|HP減少を回復に変換
+Урон Гравитас до|Gravitas DMG up to|重力伤害上限|重力ダメージ最大
+Удваивает накопление звёздной пыли|Doubles Stardust gain|星尘积累翻倍|星屑の蓄積量が倍増
+Урон отряда|Team DMG|全队伤害|チームダメージ
+Для удара молнии нужно вдвое меньше зарядов|Lightning needs half the stacks|闪电所需层数减半|雷撃の必要スタック半減
+Удваивает скорость накопления предвкушения|Doubles Anticipation rate|期待积累速度翻倍|期待の蓄積速度倍増
+Враг получает на # больше урона|Enemy takes #1 more DMG|敌人受到伤害+#1|敵の被ダメージ+#1
+Травма длится # с|Trauma lasts #1s|创伤持续#1秒|外傷持続#1秒
+Крит. урон заряженной атаки до|Charged CRIT DMG up to|蓄力暴伤最高|溜め会心ダメージ最大
+Урон навыка, затем ульты|Skill then Ultimate DMG|技能及后续终结技伤害|スキルと次の必殺技ダメージ
+Крит. урон отряда|Team CRIT DMG|全队暴击伤害|チーム会心ダメージ
+Крит. урон резонанса отряда|Team Resonance CRIT DMG|全队共鸣暴击伤害|チーム共鳴会心ダメージ
+
+`.trim().split('\n').map(l=>l.trim().split('|')).filter(a=>a.length===4)
+let lang='ru',col=0,lexicon=new Map(),parts=null,formulas=[]
+const staticFooter=document.querySelector('footer').innerHTML
+const reQuote=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
+function tr(v){return lexicon.get(v)??v}
+function translatedName(t,k){
+ const a=D[t]?.[k];if(!a)return '—'
+ if(lang==='ru')return a.name
+ return lang==='en'?a.en:(lexicon.get(a.en)||lexicon.get(a.name)||a.en)
+}
+function translateText(v){
+ if(lang==='ru'||!v)return v
+ if(lexicon.has(v))return tr(v)
+ if(!/[а-яё]/i.test(v))return v
+ if(P&&(Object.values(P.alias).includes(v)||P.archive.some(a=>a.title===v)||P.atlas?.pins?.some(p=>p.title===v)))return v
+ if(/\d/.test(v)&&v.length>=8)for(const [re,tmp] of formulas)v=v.replace(re,(...a)=>tmp.replace(/#(\d)/g,(_,n)=>a[+n]||''))
+ return v.replace(parts,m=>tr(m))
+}
+function localizeNode(node){
+ if(lang==='ru'||!node)return
+ if(node.nodeType===3){
+  if(node.parentElement?.closest('style,script,textarea,[data-raw]'))return
+  const s=node.nodeValue,after=translateText(s)
+  if(s!==after)node.nodeValue=after
+  return
+ }
+ if(node.nodeType!==1||node.matches('script,style,textarea[data-raw],[data-raw]'))return
+ for(const a of ['title','placeholder','aria-label']){
+  if(node.hasAttribute(a))node.setAttribute(a,translateText(node.getAttribute(a)))
+ }
+ for(const child of node.childNodes)localizeNode(child)
+}
+const translateObserver=new MutationObserver(records=>{
+ if(lang==='ru')return
+ for(const record of records)for(const node of record.addedNodes)if(node.isConnected)localizeNode(node)
+})
+translateObserver.observe(document.body,{subtree:true,childList:true})
+function setLanguage(){
+ $('toast').hidden=true
+ lang=P.lang||'ru';col=['ru','en','zh','ja'].indexOf(lang)
+ document.documentElement.lang=['ru','en','zh-Hans','ja'][col]
+ $('lang').value=lang
+ lexicon=new Map();formulas=[]
+ for(const row of strings){
+  if(row[0].includes('#')){
+   const re=new RegExp(row[0].split('#').map(reQuote).join('(\\d+(?:[.,]\\d+)?%?)'),'g')
+   formulas.push([re,row[col]])
+  }else {
+   if(col!==0)lexicon.set(row[0],row[col])
+   if(/[a-z]/i.test(row[1]))lexicon.set(row[1],row[col])
+  }
+ }
+ if(lang!=='ru'){
+  const words=[...lexicon.keys()].filter(k=>/[а-яё]/i.test(k)).sort((a,b)=>b.length-a.length)
+  parts=new RegExp('(?<![а-яА-ЯёЁ])(?:'+words.map(reQuote).join('|')+')(?![а-яА-ЯёЁ])','g')
+ }
+ $('sync').title=tr('Обновить из интернета')
+ $('settings').title=tr('Данные и настройки')
+ document.title='Silver Palace · '+tr('Планировщик отряда')+' 1.1.0'
+ document.querySelector('footer').innerHTML=staticFooter
+}
 
 function home(){
  return `<section class="banner"><div><div class="kicker">Сильверния · Планировщик</div><h1>Мой отряд</h1>
@@ -15984,6 +16822,7 @@ function builder(h){
  return `<section class="panel stack">
  <div class="spread hd"><div><h2>${hn(h)} <span class="stars">${'★'.repeat(a.star||0)}</span></h2><small>${esc(a.identity)} · ${esc(a.role)} · ${active?'В отряде':'В резерве'}</small></div>
  ${cmd('auto',icon('sparkle')+'Из моих вещей','outline small')}</div>
+ <div class="row">${available(h)?cmd('leadFrom:'+h,icon('party')+'Собрать отряд','small'):''}${cmd('train:'+h,icon('grow')+'Пробная прокачка','small')}</div>
  <div class="row">${field('Уровень героя',select('heroLevel',opt(0,'Не указан',b.l||0)+Array.from({length:80},(_,i)=>opt(i+1,i+1,b.l)).join('')))}
  <div style="flex:2;min-width:155px">${field('Мотив · '+esc(a.identity),select('equip:m',opts('motives',ranked(h,used.m),b.m)))}</div></div>
  ${b.m?mDescription(b.m):'<p>Подходящие мотивы появятся в списке, когда ты отметишь их в коллекции. Мотивы других участников отряда скрыты.</p>'}
@@ -16067,7 +16906,7 @@ const normalize=s=>s.toLowerCase().replaceAll('ё','е')
 function list(){
  const t=kind
  const ids=Object.keys(D[t]).filter(k=>{
-  const a=D[t][k];return (filter==='all'||(filter==='mine')===has(t,k))&&(!identity||identity===(a.identity||a.element))&&(!stars||stars==a.star)&&normalize([name(t,k),a.name,a.en,meta(t,k),summary(t,k)].join(' ')).includes(normalize(query.trim()))
+  const a=D[t][k];return (filter==='all'||(filter==='mine')===has(t,k))&&(!identity||identity===(a.identity||a.element))&&(!stars||stars==a.star)&&normalize([name(t,k),a.name,a.en,meta(t,k),summary(t,k),translateText(meta(t,k)),translateText(summary(t,k))].join(' ')).includes(normalize(query.trim()))
  }).sort((a,b)=>name(t,a).localeCompare(name(t,b),'ru'))
  $('count').textContent='Найдено: '+ids.length+'   ·   '+(t==='characters'?'Исключённых героев можно использовать вручную.':t==='motives'?'Нажми «Подробнее», чтобы выбрать уровень и ступень.':t==='implements'?'Отмечай полный комплект из четырёх предметов.':'Нажми «Подробнее», чтобы посмотреть данные.')
  $('list').innerHTML=ids.map(k=>{
@@ -16084,7 +16923,7 @@ function detail(t,k){
  const a=D[t][k]
  modal(nm(t,k),`${gallery(t,k)}<div class="spread"><div class="grow">${esc(meta(t,k))}</div>${toggleBtn(t,k)}</div>
  ${t==='motives'?mDescription(k).replace(cmd('detail:motives:'+k,'Карточка ↗','quiet small'),''):`<div class="info"><p>${esc(summary(t,k))}</p></div>`}
- ${t==='characters'&&has(t,k)?`<div class="actions">${cmd('hero:'+k,'Открыть билд','primary')+cmd('exclude:'+k,P.exclude.includes(k)?'Разрешить подбор':'Исключить из подбора')}</div>`:''}
+ ${t==='characters'&&has(t,k)?`<div class="actions">${cmd('hero:'+k,'Открыть билд','primary')+cmd('train:'+k,'Прокачка')+(available(k)?cmd('leadFrom:'+k,'Собрать отряд'):'')+cmd('exclude:'+k,P.exclude.includes(k)?'Разрешить подбор':'Исключить из подбора')}</div>`:''}
  ${t==='motives'?`<div><h4>Совместимые герои в коллекции</h4><div class="row" style="margin-top:8px">${P.own.characters.filter(h=>validM(h,k)).map(h=>cmd('hero:'+h,hn(h),'small')).join('')||'Пока нет'}</div></div>`:''}
  ${t==='characters'?'':`<div><h4>В рекомендациях</h4><p>${Object.keys(D.characters).filter(h=>{const a=D.characters[h];return a.gear===k||a.epi===k||a.cats?.flat().includes(k)||a.choices?.some(v=>v[0]===k)}).map(hn).join(' · ')||'Нет совпадения в рейтинге'}</p></div>`}
  <div class="sep"></div>${field('Своё название в игре',`<input id="alias" maxlength="80" placeholder="${esc(a.name)}" value="${esc(P.alias[t+':'+k])}">`)}
@@ -16092,46 +16931,12 @@ function detail(t,k){
  <div class="spread">${link(t,k)}<small>${date(a.stamp||(!K.slice(0,2).includes(t)&&a.indexStamp)||'2026-12-14')}</small>${K.slice(0,2).includes(t)?cmd('sync:'+t+':'+k,icon('refresh')+'Обновить карточку','small'):''}</div>`)
 }
 
-function planner(){
- const pool=P.own.characters.filter(available)
- return intro('Подбор отряда','Выбери главного героя. Остальные места и снаряжение заполнятся из твоей коллекции.')+
- `<div class="panel spread" style="margin-top:20px"><div style="width:270px">${field('Главный герой',select('lead',pool.map(h=>opt(h,name('characters',h),lead)).join('')))}</div>
- <div class="grow"><small>Доступно героев — ${pool.length}. ${P.exclude.filter(h=>has('characters',h)).length?'Вне подбора — '+P.exclude.filter(h=>has('characters',h)).map(hn).join(', ')+'.':''}
- <br>Учитываются роли, стихии, уровни и совместимость мотивов. ${pool.length<4?'Для полного состава отметь ещё героев.':''}</small></div>
- ${cmd('limits',icon('settings')+'Исключения')}</div>
- <div id="plans" class="stack" style="margin-top:20px"><p>Собираю варианты…</p></div>`
-}
-function explanation(team){
- const a=team.map(h=>D.characters[h]),r=a.map(h=>h.role),el=a.map(h=>h.element),same=[...new Set(el.filter((e,i)=>el.indexOf(e)!==i))]
- return [
- same.length?'Общие стихии — '+same.map(esc).join(', ')+'.':'Стихии не повторяются.',
- r.includes('Пробитие')?'Есть пробитие.':'Нет специалиста по пробитию.',
- r.includes('Лечение')?'Есть лечение.':r.includes('Защита')?'Есть защита отряда.':'Без отдельного героя защиты или лечения.',
- r.filter(v=>v==='Поддержка').length>1?'Два героя поддержки.':''
- ].join(' ')
-}
 function preview(team,bb){
  return team.map(h=>{
   const b=bb[h]||{}
   return `<div class="info"><div class="row">${vignette('characters',h)}<div class="grow"><strong>${hn(h)}</strong><br><small>${esc(D.characters[h].role)}</small></div></div><p class="row">${b.m?vignette('motives',b.m)+'<span class="grow">'+mn(b.m)+'</span>':'<span class="warn">Нет подходящего мотива</span>'}</p>
   <small>Комплект · ${nm('implements',b.g)}<br>Озарение · ${nm('epiphanies',b.e)}<br>Катализаторы · ${b.c?.map(k=>nm('catalysts',k)).join(', ')||'—'}</small></div>`
  }).join('')
-}
-async function requestPlans(){
- const seq=++planSeq
- try{
-  const variants=await api('plan',{profile:P,lead})
-  if(seq!==planSeq||screenId!==2)return
-  plans=variants.map(team=>({team,builds:suggest(team)}))
-  $('plans').innerHTML=plans.map(({team,builds},j)=>{
-   const m=team.filter(h=>builds[h]?.m).length
-   return `<section class="panel stack">
-   <div class="spread"><div class="row"><span class="bignum">0${j+1}</span><h2>${['Основной вариант','С акцентом на атаку','Альтернативный состав'][j]}</h2></div>
-   <div class="row">${chip('Мотивы '+m+' / '+team.length,m===team.length?'yes':'no')+chip('Мощность '+spent(team,builds)+' / 14')}</div></div>
-   <p>${explanation(team)}</p><div class="four">${preview(team,builds)}</div>
-   <div class="spread"><small>Пустые места можно заполнить вручную.</small>${cmd('use:'+j,'Применить вариант '+icon('arrow'),'primary')}</div></section>`
-  }).join('')||`<div class="panel center"><p>Нет доступных героев. Измени исключения или добавь персонажей.</p>${cmd('nav:1','Коллекция')}</div>`
- }catch(e){error(e)}
 }
 function library(){
  return intro('Мои сборки','Сохраняй состав, выбранные предметы и заметки. Уровни мотивов общие для всех сборок.')+
@@ -16147,7 +16952,7 @@ function archive(){
  if(!P.team.length)return toast('Сначала собери отряд')
  if(P.archive.length>=60)return toast('Лимит — 60 сборок')
  modalType='save'
- modal('Новая сборка',field('Название',`<input id="title" maxlength="64" value="Отряд № ${P.archive.length+1}">`)+
+ modal('Новая сборка',field('Название',`<input id="title" maxlength="64" value="${tr('Отряд')} № ${P.archive.length+1}">`)+
  `<p>${P.team.map(hn).join(' · ')}</p><small>Сохраняется только текущая четвёрка. Герои в резерве сохраняются в профиле автоматически.</small>`+cmd('stash','Сохранить','primary'))
  $('title').select()
 }
@@ -16198,6 +17003,422 @@ function applyTeam(team,builds,msg){
  who=team[0]||'';lead=who;save();go(0)
  toast(skipped?msg+'. Пропущено недоступных вещей: '+skipped:msg)
 }
+
+let picked=[],strategy='balanced',planPage=0,expanded=false,lastPlan,seekTeams=false
+const tactics={balanced:'Баланс',damage:'Урон',safe:'Выживаемость',stun:'Пробитие',element:'Стихия лидера'}
+const links={
+ resonance:'Повышает шанс крита резонанса.',fulmen:'Усиливает урон Фульмен.',gravitas:'Повышает урон Гравитас.',
+ glacies:'Помогает наносить больше урона Глацис.',alba:'Повышает уязвимость врага к Альба.',
+ radiatio:'Усиливает урон Радиатио.',ignis:'Даёт бонус урона Игнис.',group:'Стягивает противников под атаки союзника.',
+ swap:'Атаки продолжаются после смены героя.',fireBreak:'Пробитие и общий резонанс Игнис.',voltBreak:'Пробитие и общий резонанс Фульмен.',
+ shieldCharge:'Щит даёт время на атаку, а пассивный навык ускоряет зарядку ульты.',
+ guide:'Эту пару рекомендует справочник.',shared:'Герои вместе заполняют шкалу резонанса.'
+}
+function synergy(edge){
+ const [id,src,other]=edge
+ return `<span class="bond">${hn(src)} ${['shared','guide'].includes(id)?'+':'→'} ${hn(other)}</span> · ${tr(links[id])}`
+}
+const roleHints={d:'Берёт на себя основной урон.',s:'Защищает отряд или восстанавливает здоровье.',a:'Даёт команде усиление.',b:'Помогает быстрее оглушить врага.','?':'Проверь навыки в карточке героя.'}
+const gapLabels={d:'Нет героя урона',s:'Без щита и лечения',b:'Нет пробития',a:'Нет поддержки'}
+function resetDraft(h){
+ lead=h||'';picked=lead?[lead]:[];planPage=0;expanded=false;seekTeams=false
+}
+function planner(){
+ const pool=P.own.characters.filter(available)
+ if(!picked.length||picked[0]!==lead)resetDraft(lead)
+ picked=picked.filter(available)
+ const total=pool.length
+ const leadField=select('lead',pool.map(h=>opt(h,name('characters',h),lead)).join(''))
+ const count=chip(picked.length+' / 4')
+ return `<div class="spread"><div class="row"><h1 class="pageName">Подбор отряда</h1>${count}</div>
+ <div class="actions">${cmd('pickCurrent','Мой состав','quiet small')+cmd('limits',icon('settings')+'Исключения','small')}</div></div>
+ <div class="pickOptions">${field('Главный герой',leadField)}
+ <div class="modeField"><small>Приоритет подбора</small><div class="line">${Object.entries(tactics).map(([v,n])=>cmd('strategy:'+v,n,'small '+(strategy===v?'chosen':''))).join('')}</div></div>
+ ${cmd('pickReset','Оставить лидера','quiet small')}</div>
+ ${total?`<div class="four draftRow">${[0,1,2,3].map(i=>slot(i)).join('')}</div>`:''}
+ <div class="spread steptext"><small>${total<4?'Для полного состава нужно четыре доступных героя.':picked.length===4?'Состав готов. Проверь экипировку и примени выбранный вариант.':'Выбранные герои останутся в каждом варианте. Смена лидера начинает подбор заново.'}</small><div class="row">
+ ${total<4?cmd('nav:1','Коллекция','small outline'):''}${picked.length>1?cmd('pickBack','← Назад','quiet small'):''}</div></div>
+ <div id="pickResults" aria-live="polite"><p>Собираю варианты…</p></div>`
+}
+function slot(i){
+ const h=picked[i]
+ if(!h)return `<div class="waiting ${i===picked.length?'next':''}"><span>${i+1}</span>${i===picked.length?'Выбери героя ниже':'Свободное место'}</div>`
+ const a=D.characters[h],col=colors[a.affinity]||colors.Alba
+ return `<div class="unit locked" style="--fade:${col[1]};--tone:${col[0]}">
+ ${art('characters',h,'unitpic')}<span class="tag">${!i?icon('crown')+' Лидер':'№ '+(i+1)+' · '+esc(a.role)}</span><b class="serif">${hn(h)}</b>
+ <span class="sub">${esc(a.element)}${bld(h).l?' · '+tr('Ур.')+' '+bld(h).l:''}</span>
+ ${i?cmd('unpick:'+h,icon('x'),'drop small'):''}</div>`
+}
+function memberOption(item,i){
+ const h=item.hero,a=D.characters[h],reason=item.links[0]
+ let hint=reason?synergy(reason):tr(roleHints[item.role])
+ let details=item.repeat?'Эта роль уже есть.':tr(roleHints[item.role])
+ if(item.links[1])details=synergy(item.links[1])
+ if(!reason)details=item.repeat?'Эта роль уже есть.':''
+ const level=bld(h).l
+ return `<article class="panel candidate ${!i?'first':''}"><div class="row">${symbol('characters',h)}
+ <div class="grow"><small class="${i===0?'gold':''}">${i===0?'Лучший выбор':'№ '+(i+1)}</small><h3>${hn(h)}</h3><small>${esc(a.role)} · ${esc(a.element)}${level?' · '+tr('Ур.')+' '+level:''}</small></div>
+ </div><p>${hint}</p>${details?`<small>${details}</small>`:''}
+ <div class="spread"><small class="${item.free?'mint':'warn'}">${item.free?'Есть мотив':'Нет свободного мотива'}</small>
+ ${cmd('addPick:'+h,icon('plus')+'Выбрать',i===0?'primary small':'small')}</div></article>`
+}
+function planItem(entry,i,total){
+ const {team,gaps,links:edges,builds}=entry
+ const m=team.filter(h=>builds[h]?.m).length
+ const ready=picked.length===4
+ const highlight=edges[0]?synergy(edges[0]):''
+ const extras=team.slice(picked.length)
+ return `<section class="panel variant stack"><div class="spread">
+ <div class="row"><span class="bignum">${ready?icon('check'):'#'+(planPage*6+i+1)}</span><h3>${ready?'Твой выбор':extras.map(hn).join(' + ')}</h3></div>
+ <div class="row">${chip(tr('Мотивы')+' '+m+' / 4',m===4?'yes':'no')+chip(tr('Мощность')+' '+spent(team,builds)+' / 14')}</div></div>
+ <div class="four previewRow">${preview(team,builds)}</div>
+ <div class="line">${gaps.length?gaps.map(g=>chip(tr(gapLabels[g]),'no')).join(''):chip('Все роли закрыты','yes')}<p>${highlight}</p></div>
+ <div class="spread">${ready?'<small>Уровни и заметки сохраняются.</small>':cmd('pinTeam:'+i,'Изменить состав','small quiet')}
+ <div class="actions">${cmd('teamOnly:'+i,'Только состав','small')+cmd('use:'+i,'Применить с вещами '+icon('arrow'),'primary small')}</div></div>
+ </section>`
+}
+function showPlans(){
+ const r=lastPlan
+ if(!r||!$('pickResults'))return
+ const count=r.candidates.length,step=picked.length
+ let next=''
+ if(step<4&&count){
+  const title=['','Выбери второго героя','Выбери третьего героя','Выбери четвёртого героя'][step]
+  next=heading(title,count,(count>3?cmd('morePicks',expanded?'Свернуть':tr('Все кандидаты')+' · '+count,'small quiet'):'')+(r.total?cmd('jumpPlans',tr('Готовые отряды')+' · '+r.total+' ↓','outline small'):''))
+  next+=`<div class="candidateGrid">${r.candidates.slice(0,expanded?count:3).map(memberOption).join('')}</div>`
+ }
+ const nav=r.total>6?`<div class="row">${planPage?cmd('page:'+(planPage-1),'←','small'):''}<small>${planPage+1} / ${Math.ceil(r.total/6)}</small>${(planPage+1)*6<r.total?cmd('page:'+(planPage+1),'→','small'):''}</div>`:''
+ const title=step===4?'Итоговый отряд':'Готовые отряды'
+ $('pickResults').innerHTML=next+`<div id="resultsAnchor">${r.total?heading(title,r.total,nav):''}
+ <div id="plans" class="stack">${plans.map((v,i)=>planItem(v,i,r.total)).join('')||'<section class="panel center"><p>Добавь героев в коллекцию или измени исключения.</p></section>'}</div>
+ ${r.total>6?`<div class="spread sectionhead"><small>${tr('Составы')} ${planPage*6+1}–${Math.min(r.total,(planPage+1)*6)} / ${r.total}</small>${nav}</div>`:''}
+ </div><p class="sub endnote">Рейтинг учитывает связи всех выбранных героев, роли, стихию, уровень и свободные мотивы. Это оценка совместимости, а не расчёт боевого урона. <a href="https://silverpalacewikivietnam.com/en/best-teams" target="_blank" rel="noopener noreferrer">Silver Palace Wiki ↗</a> · <a href="https://www.silverpalacemeta.com/guides/team-building" target="_blank" rel="noopener noreferrer">Silver Palace Meta ↗</a></p>`
+}
+async function requestPlans(){
+ const seq=++planSeq
+ lastPlan=null;plans=[]
+ try{
+  const result=await api('plan',{profile:P,lead,picks:picked,mode:strategy,page:planPage})
+  if(seq!==planSeq||screenId!==2)return
+  lastPlan=result;planPage=result.page
+  plans=result.variants.map(item=>({...item,builds:suggest(item.team)}))
+  showPlans()
+  if(seekTeams){seekTeams=false;$('resultsAnchor').scrollIntoView()}
+ }catch(e){if(seq===planSeq){error(e);if($('pickResults'))$('pickResults').innerHTML=cmd('retryPlan','Повторить')}}
+}
+function draftAction(op,k){
+ switch(op){
+ case 'leadFrom':
+  if(!available(k))return toast(tr('Герой исключён из подбора.'))
+  resetDraft(k);go(2);return
+ case 'strategy':strategy=k;break
+ case 'pickCurrent':{
+  const current=P.team.filter(available)
+  if(!current.length)return toast(tr('Нет доступных героев.'))
+  picked=current;lead=current[0];break
+ }
+ case 'pickReset':resetDraft(lead);break
+ case 'pickBack':if(picked.length>1)picked.pop();break
+ case 'addPick':if(available(k)&&!picked.includes(k)&&picked.length<4)picked.push(k);break
+ case 'unpick':if(k!==lead)picked=picked.filter(h=>h!==k);break
+ case 'pinTeam':if(plans[+k])picked=plans[+k].team.slice();break
+ case 'retryPlan':break
+ case 'morePicks':expanded=!expanded;showPlans();return
+ case 'jumpPlans':$('resultsAnchor').scrollIntoView();return
+ case 'page':planPage=+k;seekTeams=true;requestPlans();return
+ case 'teamOnly':if(plans[+k]?.team.every(available))applyTeam(plans[+k].team,P.builds,'Отряд собран');return
+ default:return false
+ }
+ planPage=0;expanded=false;render();window.scrollTo(0,0)
+}
+
+let costDB,trial={},trainee='',labGroup=false
+const skillKeys=['basic','skill','ult','swap'],gearSlots=['head','neck','weapon','accessory'], skillEn=['Basic Attack','Skill','Ultimate','Tactical Assault']
+const trainingLabels={l:'Уровень героя',pb:'Прорывы',basic:'Обычная атака',skill:'Навык',ult:'Ульта',swap:'Тактическая атака',passive:'Пассивный навык',nodes:'Узлы характеристик',psyche:'Психика',ml:'Уровень мотива',mb:'Прорывы мотива',tier:'Ступень усиления',head:'Голова',neck:'Шея',weapon:'Доп. оружие',accessory:'Аксессуар',book:'Озарение',rolls:'Дополнения'}
+const boundsLab={l:[1,80],pb:[0,6],basic:[1,10],skill:[1,10],ult:[1,10],swap:[1,10],passive:[0,1],nodes:[0,12],psyche:[0,6],ml:[1,80],mb:[0,7],tier:[1,5],head:[0,5],neck:[0,5],weapon:[0,5],accessory:[0,5],book:[0,5],rolls:[0,50]}
+const threshold=[20,30,40,50,60,70,80],neededPB=[0,0,2,2,3,3,4,4,5,5,6]
+const facets=['Герой','Навыки','Узлы','Мотив','Комплект','Озарение','Психика']
+const money=n=>Number(n).toLocaleString(document.documentElement.lang)
+const capsAt=(l,isM=false)=>threshold.slice(0,isM?7:6).filter(t=>t<l).length
+const validCount=(v,a,b)=>Math.max(a,Math.min(b,Math.trunc(+v||0)))
+function labInit(h){
+ const b=bld(h),m=b.m||ranked(h)[0]||''
+ const [ml,tier]=lv(m),l=b.l||1,stored=P.training?.[h]||{}
+ const cur=Object.fromEntries(Object.entries(boundsLab).map(([k,[min,max]])=>[k,validCount(stored[k]??min,min,max)]))
+ if(stored.setId!==b.g)for(const k of gearSlots)cur[k]=0
+ if(stored.epId!==b.e)cur.book=0
+ Object.assign(cur,{l,pb:validCount(cur.pb,capsAt(l),capsAt(l+1)),ml,tier,mb:validCount(P.motiveBreak?.[m]??capsAt(ml,true),capsAt(ml,true),capsAt(ml+1,true))})
+ cur.rolls=0
+ return {h,m,g:b.g||'',e:b.e||'',base:cur,goal:{...cur},gearOpen:false,stockOpen:false,equipped:b.m||'',initialLevel:b.l||1}
+}
+function labFor(h){
+ const t=trial[h],b=bld(h)
+ if(t&&(t.equipped!==(b.m||'')||t.g!==(b.g||'')||t.e!==(b.e||'')||t.initialLevel!==(b.l||1)))delete trial[h]
+ return trial[h]||=labInit(h)
+}
+function normalizeLab(x,key,side){
+ const a=x[side],b=x.base,t=x.goal
+ const char=costDB.nodes[x.h]||[]
+ for(const [lvl,cap,m] of [['l','pb',false],['ml','mb',true]]){
+  if(key===cap&&a[cap]>0&&a[lvl]<threshold[a[cap]-1])a[lvl]=threshold[a[cap]-1]
+  a[cap]=validCount(a[cap],capsAt(a[lvl],m),capsAt(a[lvl]+1,m))
+ }
+ if(skillKeys.includes(key)||key==='passive'||key==='nodes'||key==='max'){
+  const req=Math.max(...skillKeys.map(k=>neededPB[a[k]]))
+  if(req)a.pb=Math.max(a.pb,req)
+  a.l=Math.max(a.l,threshold[a.pb-1]||1,char[a.nodes-1]?.[2]||1,a.passive?40:1)
+  a.pb=Math.max(a.pb,capsAt(a.l))
+ }else if(key==='l'||key==='pb'){
+  for(const k of skillKeys)while(neededPB[a[k]]>a.pb)a[k]--
+  if(a.l<40)a.passive=0
+  a.nodes=Math.min(a.nodes,char.filter(row=>row[2]<=a.l).length)
+ }
+ for(const k of Object.keys(boundsLab))t[k]=Math.max(t[k],b[k])
+ t.pb=Math.min(t.pb,capsAt(t.l+1))
+ t.mb=Math.min(t.mb,capsAt(t.ml+1,true))
+}
+function newBill(){return {total:{},groups:{},missing:[],owners:{}}}
+const grant=(bill,cat,id,n)=>{if(!n)return;let parts=bill.groups[cat]||={};parts[id]=(parts[id]||0)+n;bill.total[id]=(bill.total[id]||0)+n}
+function addCosts(bill,x){
+ const c=costDB,b=x.base,t=x.goal,h=x.h
+ const add=(cat,id,n)=>grant(bill,cat,id,n)
+ function step(cat,row){
+  if(!row)return
+  for(const [key,n] of row[0])add(cat,key,n)
+  add(cat,'oz',row[1])
+ }
+ for(const [xp,cash] of c.steps.slice(b.l-1,t.l-1)){add(0,'xp',xp);add(0,'oz',cash)}
+ if(c.breaks[h]){
+  for(const v of c.breaks[h].slice(b.pb,t.pb))step(0,v)
+  for(const k of skillKeys)for(const v of c.skills[h].slice(b[k]-1,t[k]-1))step(1,v)
+  if(t.passive>b.passive)step(1,c.passive[h])
+  for(const v of c.nodes[h].slice(b.nodes,t.nodes))step(2,v)
+ }else bill.missing.push('Нет подробных таблиц для героя. Включена только общая стоимость уровней.')
+ if(t.psyche>b.psyche)add(6,'copyh:'+h,t.psyche-b.psyche)
+ if(x.m){
+  const m=D.motives[x.m],identity=identityCode[m.identity],steps=c.motiveBreaks[identity+m.star]
+  if(steps){
+   for(const [xp,cash] of c.motive[m.star].slice(b.ml-1,t.ml-1)){add(3,'mxp',xp);add(3,'oz',cash)}
+   for(const row of steps.slice(b.mb,t.mb))step(3,row)
+   if(b.mb<7&&t.mb===7){
+    add(3,'key'+m.star,1)
+    bill.missing.push('Цена последнего ключа в унциях неизвестна.')
+   }
+  }else bill.missing.push('Нет таблицы для мотива.')
+  add(3,'copym:'+x.m,t.tier-b.tier)
+ }
+ for(const k of gearSlots){
+  const n=t[k]-b[k]
+  add(4,'copyg:'+(x.g||'any')+':'+k,n);add(4,'oz',n*10000)
+ }
+ add(5,'copye:'+(x.e||'any'),t.book-b.book)
+ add(5,'extras',t.rolls*10)
+ add(5,'oz',(t.book-b.book)*50000+t.rolls*10000)
+ return bill
+}
+function baseStats(h,cur){
+ const table=costDB.levels[h]
+ if(!table)return null
+ const l=cur.l
+ if(table[l])return table[l][cur.pb>capsAt(l)?1:0]||table[l][0]
+ const lo=[1,...threshold].filter(n=>n<l).pop(),hi=threshold.find(n=>n>l),from=table[lo].at(-1)
+ return from.map((v,i)=>Math.round(v+(table[hi][0][i]-v)*(l-lo)/(hi-lo)))
+}
+function outputStats(x){
+ const rows=[],table=costDB.levels[x.h]
+ const a=baseStats(x.h,x.base),b=baseStats(x.h,x.goal)
+ if(table)for(const [i,s] of ['Здоровье','Атака','Защита'].entries())rows.push([s,a[i],b[i]])
+ if(x.m)for(const [key,s] of [['hpLevels','Здоровье'],['atkLevels','Атака']]){
+  const levels=D.motives[x.m][key]
+  if(levels?.[x.goal.ml-1])rows.push([tr('Мотив')+' · '+tr(s),levels[x.base.ml-1],levels[x.goal.ml-1]])
+ }
+ const approx=table&&(!table[x.base.l]||!table[x.goal.l])
+ return `<div class="metrics"><b>База</b><b>Сейчас</b><b>Цель</b><b>Δ</b>
+ ${rows.map(([t,v,w])=>`<span>${t}</span><span>${money(v)}</span><strong>${money(w)}</strong><span class="mint">${w>v?'+':''}${money(w-v)}</span>`).join('')}</div>
+ ${approx?'<small class="warn">Между контрольными уровнями характеристики героя приблизительные.</small>':''}
+ <small>Без бонусов экипировки и отряда. Для мотива показаны значения из таблицы уровня.</small>`
+}
+const matNames={oz:'Унции',xp:'Опыт героя',mxp:'Опыт мотива',extras:'Излишки материалов',key3:'Бронзовый ключ',key4:'Серебряный ключ',key5:'Золотой ключ'}
+const identityCode={'Герой':'Hero','Жертва':'Victim','Страж':'Guardian','Свидетель':'Witness','Спаситель':'Saviour','Преступник':'Outlaw'}
+function matLabel(id){
+ const [prefix,key,slot]=String(id).split(':')
+ if(prefix==='copyh')return tr('Копия')+' · '+hn(key)
+ if(prefix==='copym')return tr('Копия')+' · '+mn(key)
+ if(prefix==='copyg')return tr('Дубликат')+' · '+(key==='any'?'':nm('implements',key)+' · ')+tr(trainingLabels[slot])
+ if(prefix==='copye')return tr('Материал улучшения')+' · '+(key==='any'?tr('Озарение'):nm('epiphanies',key))
+ return esc(tr(matNames[id]||costDB.names[id]||id))
+}
+function labRow(key,x){
+ const [lo,hi]=boundsLab[key]
+ function box(side){
+  const min=side==='goal'?x.base[key]:lo
+  const label=tr(trainingLabels[key])+' · '+tr(side==='base'?'Сейчас':'Цель')
+  return `<input type="number" aria-label="${esc(label)}" data-change="lab:${side}.${key}" min="${min}" max="${hi}" value="${x[side][key]}">`
+ }
+ return `<div class="levelrow ${x.base[key]!==x.goal[key]?'changed':''}"><span>${tr(trainingLabels[key])}</span>${key==='rolls'?'<span>—</span>':box('base')}${box('goal')}</div>`
+}
+function coefficient(x,k,i){
+ const parts=costDB.coeff[x.h]?.[skillEn[i]]
+ if(!parts)return ''
+ const row=parts.find(([label])=>label==='Shield Strength'||label==='Hold Skill Healing')||parts[0]
+ if(!row)return ''
+ return `<div class="coeff"><small>${tr('Коэффициент')} · ${esc(tr(row[0]))}</small><div class="row">${row[1].map((v,j)=>chip(tr('Ур.')+' '+[1,5,10][j]+' · '+esc(v).replaceAll('Max HP',tr('Здоровье')),x.goal[k]===[1,5,10][j]?'yes':'')).join('')}</div></div>`
+}
+function labEditor(x){
+ const h=x.h,nameH=hn(h),a=D.characters[h]
+ const mOptions=Object.keys(D.motives).filter(m=>validM(h,m)).sort((a,b)=>+has('motives',b)-+has('motives',a))
+ const cards=(list)=>list.map(k=>labRow(k,x)).join('')
+ return `<section class="panel stack labForm">
+ <div class="spread hd"><div class="row">${symbol('characters',h)}<div><h2>${nameH}</h2><p>${a.role} · ${a.element}</p></div></div>
+ ${cmd('maxHero','До 80 уровня','small outline')}</div>
+ <div><div class="levelrow caption"><h4>Персонаж</h4><small>Сейчас</small><small>Цель</small></div>
+ ${cards(['l','pb','psyche'])}</div>
+ <small>Пороговый уровень можно указать до или после прорыва. Прорывы открывают уровни выше 20, 30, 40, 50, 60 и 70.</small>
+ ${costDB.skills[h]?`<div><div class="spread"><h4>Навыки</h4>${cmd('maxSkills','Навыки до 10','small quiet')}</div>
+ ${skillKeys.map((k,i)=>labRow(k,x)+coefficient(x,k,i)).join('')}
+ ${cards(['passive','nodes'])}</div>
+ <small>Цель уровня поднимается до требований навыка. Узлы считаются последовательно. Коэффициенты указаны для уровней 1, 5 и 10.</small>`:'<p class="warn">Нет подробных таблиц для героя. Включена только общая стоимость уровней.</p>'}
+ <div class="sep"></div><div class="row">${x.m?vignette('motives',x.m):''}
+ <div class="grow">${field('Мотив',select('lab:m',opt('','Без мотива',x.m)+mOptions.map(k=>opt(k,(has('motives',k)?'✓ ':'')+name('motives',k),x.m)).join('')))}</div>
+ ${x.m?cmd('maxMotive','Максимум','small'):''}</div>
+ ${x.m?`<div>${cards(['ml','mb','tier'])}</div><div class="info"><small>${tr('Цель')} · ${mn(x.m)}</small><p class="motivePreview">${esc(D.motives[x.m].effects?.[x.goal.tier-1]||'—')}</p></div>
+ <small>Седьмой прорыв на уровне 80 с ключом учитывается только при явном выборе. Отмеченные мотивы есть в коллекции.</small>`:''}
+ <div class="sep"></div><div class="spread"><h4>Снаряжение</h4>${cmd('maxGear','Всё до +5','small')}</div>
+ <div class="row">${x.g?vignette('implements',x.g):''}<strong>${x.g?nm('implements',x.g):tr('Любой комплект')}</strong></div>
+ <div>${cards(gearSlots)}</div>
+ <div class="row">${x.e?vignette('epiphanies',x.e):''}<strong>${x.e?nm('epiphanies',x.e):tr('Любое озарение')}</strong></div>
+ <div>${cards(['book','rolls'])}</div>
+ <small>Цена снаряжения ориентировочная. За шаг комплекта нужен дубликат того же набора, редкости и уровня. Для озарения сверяй требуемую копию или свиток в игре. Дополнения считаются по числу попыток.</small>
+ <div class="info"><h4>Катализаторы</h4><p>Уровней нет. Слоты расходуют 1, 2 и 4 единицы мощности из 14 на отряд.</p><div class="row">${(bld(h).c||[]).map(k=>vignette('catalysts',k)+nm('catalysts',k)).join(' ')}</div></div>
+ </section>`
+}
+function stockLine(key,n){
+ const qty=Number(P.stock?.[key]||0)
+ const pack=key==='xp'?20000:key==='mxp'?16000:0
+ const map={'41030001':0,'41030002':3,'41030003':2,'41030004':1}[key]
+ const msg=pack?`<small>${tr(pack===20000?'Том IV':'Хрустальная закладка')} × ${Math.ceil(n/pack)} · ${tr('Запас в единицах опыта')}</small>`:''
+ return `<div class="billrow"><div><span>${matLabel(key)}</span>${msg}${map==null?'':cmd('farm:'+map,tr('Карта')+' ↗','quiet small')}</div>
+ <b>${money(n)}</b><input inputmode="numeric" aria-label="${tr('Есть')} · ${matLabel(key)}" data-stock="${esc(key)}" type="number" min="0" max="999999999" value="${qty||''}" placeholder="0">
+ <b class="${n>qty?'gold':'mint'}" data-need="${n}">${money(Math.max(n-qty,0))}</b></div>`
+}
+function showCosts(x){
+ const bill=newBill(),seen=new Set()
+ const selected=labGroup&&P.team.includes(x.h)?P.team:[x.h]
+ for(const h of selected){
+  const q=labFor(h)
+  const dupe=q.m&&seen.has(q.m)
+  addCosts(bill,dupe?{...q,m:''}:q)
+  if(q.m)seen.add(q.m)
+  if(dupe)bill.missing.push('Повторный мотив учтён один раз.')
+ }
+ const ids=Object.keys(bill.total).sort((a,b)=>(['oz','xp','mxp'].includes(a)?-1:0)-(['oz','xp','mxp'].includes(b)?-1:0))
+ return `<section class="panel stack totals">
+ <div class="spread hd"><h2>Пробная прокачка</h2>${cmd('labReset','Сбросить','small')}</div>
+ ${outputStats(x)}
+ <div class="row">${has('characters',x.h)?cmd('labApply','Применить к профилю','outline'):chip('Нет в коллекции','no')}${cmd('labClear','Сбросить все пробы','small quiet')}</div>
+ <div class="sep"></div><div class="spread"><h2>Расходники</h2>
+ ${P.team.includes(x.h)?cmd('labGroup',labGroup?'✓ Весь отряд':'Весь отряд','small '+(labGroup?'on':'')):''}</div>
+ <small>${selected.map(hn).join(' · ')}</small>
+ <div class="sumCard"><span>Всего унций</span><strong>${money(bill.total.oz||0)}</strong></div>
+ ${ids.length?`<div class="stocktable"><div class="billrow caption"><span>Материал</span><span>Нужно</span><span>Есть</span><span>Осталось</span></div>${ids.map(k=>stockLine(k,bill.total[k])).join('')}</div>
+ <small>Запасы сохраняются отдельно. Пробный расчёт ничего не списывает.</small>
+ <div class="byParts"><h4>Затраты по разделам</h4>${Object.entries(bill.groups).map(([id,rows])=>`<details><summary>${tr(facets[id])} · ${money(rows.oz||0)} ${tr('унций')}</summary>${Object.entries(rows).map(([k,n])=>`<div class="spread"><small>${matLabel(k)}</small><b>${money(n)}</b></div>`).join('')}</details>`).join('')}</div>`:
+ '<p>Задай цель выше текущего уровня или нажми одну из кнопок быстрого расчёта.</p>'}
+ ${[...new Set(bill.missing)].map(t=>`<small class="warn">${t}</small>`).join('')}
+ <details class="sources"><summary>Источники и допущения</summary>
+ <p>Промежуточный опыт внутри уровня не учитывается. Расчёт снаряжения основан на таблицах сообщества. В игре цены могут отличаться.</p>
+ <div class="row"><a href="https://tooltip.gg/silver-palace/level-planner/" target="_blank" rel="noopener noreferrer">Tooltip ↗</a>
+ <a href="https://www.hideoutgacha.com/games/silver-palace/gear-rolls" target="_blank" rel="noopener noreferrer">Hideout ↗</a>
+ <a href="https://silverpalacegame.wiki/guides/equipment-system-overview/" target="_blank" rel="noopener noreferrer">Wiki ↗</a>${link('characters',x.h)}</div></details></section>`
+}
+function trainingScreen(){
+ if(!D.characters[trainee])trainee=who||P.team[0]||'alf'
+ const ids=Object.keys(D.characters).sort((a,b)=>+has('characters',b)-+has('characters',a)||name('characters',a).localeCompare(name('characters',b)))
+ return `<div class="spread"><div><h1 class="pageName">Прокачка</h1><p>Сравни уровни без изменения отряда. Пробы действуют до закрытия страницы.</p></div>
+ <div class="labselect">${field('Выбор героя',select('lab:hero',ids.map(h=>opt(h,(has('characters',h)?'✓ ':'')+name('characters',h),trainee)).join('')))}</div></div>
+ <div class="row lablinks">${P.team.map(h=>cmd('train:'+h,vignette('characters',h)+hn(h),'small '+(trainee===h?'chosen':''))).join('')}</div>
+ <div id="lab" class="split"><p>Загрузка…</p></div>`
+}
+async function fillLab(){
+ if(!costDB){
+  try{const res=await fetch('/costs');if(!res.ok)throw Error('Missing');costDB=await res.json()}
+  catch{$('lab')&&($('lab').textContent=tr('Не удалось загрузить таблицы.'));return}
+ }
+ if(screenId!==5)return
+ const x=labFor(trainee)
+ $('lab').innerHTML=labEditor(x)+showCosts(x)
+}
+function labChange(k,v){
+ if(k==='hero'){trainee=v;render();return}
+ const x=labFor(trainee)
+ if(k==='m'){
+  x.m=v
+  const [ml,tier]=lv(v)
+  for(const a of [x.base,x.goal])Object.assign(a,{ml,tier,mb:P.motiveBreak?.[v]??capsAt(ml,true)})
+ }else{
+  const [side,key]=k.split('.')
+  if(String(x[side][key])===v)return
+  x[side][key]=validCount(v,...boundsLab[key])
+  normalizeLab(x,key,side)
+ }
+ if(k==='m')fillLab()
+ else refreshFigures(x)
+}
+function refreshFigures(x){
+ const left=document.querySelector('#lab .labForm')
+ if(!left)return
+ for(const field of left.querySelectorAll('input[data-change]')){
+  const [side,key]=field.dataset.change.slice(4).split('.')
+  if(side==='goal')field.min=x.base[key]
+  if(field.value!==String(x[side][key]))field.value=x[side][key]
+  field.closest('.levelrow').classList.toggle('changed',x.base[key]!==x.goal[key])
+ }
+ for(const [j,coef] of [...left.querySelectorAll('.coeff')].entries())coef.outerHTML=coefficient(x,skillKeys[j],j)
+ if(x.m&&left.querySelector('.motivePreview'))left.querySelector('.motivePreview').textContent=D.motives[x.m].effects?.[x.goal.tier-1]||'—'
+ document.querySelector('#lab .totals').outerHTML=showCosts(x)
+}
+function labAction(op,k){
+ if(op==='train'){trainee=k;go(5);return}
+ if(screenId!==5||!costDB)return false
+ const x=labFor(trainee)
+ switch(op){
+ case 'maxHero':x.goal.l=80;x.goal.pb=6;break
+ case 'maxSkills':for(const key of skillKeys)x.goal[key]=10;x.goal.passive=1;x.goal.nodes=12;normalizeLab(x,'max','goal');break
+ case 'maxMotive':x.goal.ml=80;x.goal.mb=Math.max(x.goal.mb,6);x.goal.tier=5;break
+ case 'maxGear':for(const key of [...gearSlots,'book'])x.goal[key]=5;break
+ case 'labReset':delete trial[trainee];break
+ case 'labClear':trial={};break
+ case 'labGroup':labGroup=!labGroup;break
+ case 'farm':
+  P.atlas={found:[],pins:[],hide:true,...P.atlas,floor:0,types:[Number(k),22]};save();go(4);return
+ case 'labApply':
+  if(!has('characters',trainee))return
+  modalType='training';modal(tr('Применить к профилю'),`<p>${hn(trainee)} · ${tr('Уровень героя')} ${x.goal.l}</p><p>В профиль запишутся целевые уровни героя, навыков и снаряжения. Уровень выбранного мотива изменится, если он есть в коллекции. Экипировка и запасы останутся на месте.</p>${cmd('confirmLab','Применить','primary')+cmd('close','Отмена','quiet')}`);return
+ case 'confirmLab':{
+  if(!has('characters',trainee)||modalType!=='training')return
+  const b=P.builds[trainee]||={},t=x.goal
+  b.l=t.l
+  const entry={setId:x.g,epId:x.e}
+  for(const key of ['pb',...skillKeys,'passive','psyche','nodes',...gearSlots,'book'])entry[key]=t[key]
+  ;(P.training||={})[trainee]=entry
+  if(x.m&&has('motives',x.m)){
+   P.levels[x.m]=[t.ml,t.tier];(P.motiveBreak||={})[x.m]=t.mb
+  }
+  delete trial[trainee];closeModal();save();toast(tr('Уровни сохранены'));break
+ }
+ default:return false
+ }
+ fillLab()
+}
+document.addEventListener('input',e=>{
+ const el=e.target
+ if(el.type==='number'&&el.dataset.change?.startsWith('lab:')&&el.value!==''&&el.validity.valid)labChange(el.dataset.change.slice(4),el.value)
+ if(el.dataset.stock){
+  const v=validCount(el.value,0,999999999),out=el.nextElementSibling,n=+out.dataset.need
+  if(+el.value!==v)el.value=v
+  ;(P.stock||={})[el.dataset.stock]=v;out.textContent=money(Math.max(0,n-v));out.className=n>v?'gold':'mint';save()
+ }
+})
 
 let atlasView=null,mapData=null
 const legend=['Золотая омела','Раковины','Электрические ядра','Белый песок','Места сбора','Сундуки','Праздничные сундуки','Потерянные посылки','Унции','Документы и редкости','Еда и припасы','Головоломки','Почтовые ящики','Уличные слухи','Прилив скверны','Сильные противники','Очистка заражения','Спасение заложников','Патрули','Особые поручения','Общие кошмары','Заказы','Телепорты','Входы в канализацию','Магазины','Торговые автоматы','Достопримечательности','Мои метки']
@@ -16371,7 +17592,7 @@ async function mountAtlas(){
   }
   const str=normalize($('typequery').value.trim())
   $('filterslist').innerHTML=groups.map(([group,cats])=>{
-   const included=cats.filter(c=>counts[c]&&normalize(legend[c]).includes(str))
+   const included=cats.filter(c=>counts[c]&&normalize(legend[c]+' '+tr(legend[c])).includes(str))
    if(!included.length)return ''
    return '<h4>'+group+'</h4>'+included.map(c=>`<button data-action="type:${c}" aria-pressed="${a.types.has(c)}"><span class="mapdot" style="background:${mapColors[c]}"></span><span class="grow">${legend[c]}</span><small>${done[c]||0}/${counts[c]}</small></button>`).join('')
   }).join('')||'<p>На этом уровне ничего не найдено.</p>'
@@ -16526,6 +17747,8 @@ async function mountAtlas(){
 let pending
 function act(c){
  const [op,k,id]=c.split(':')
+ if(draftAction(op,k)!==false)return
+ if(labAction(op,k,id)!==false)return
  switch(op){
  case 'hugin':P.hugin=!P.hugin;commit();detail('characters','detective');break
  case 'close':closeModal();break
@@ -16545,7 +17768,7 @@ function act(c){
  case 'limits':pick(true);break
  case 'member':{
   if(P.team.includes(k)){P.team=P.team.filter(h=>h!==k);if(who===k)who=P.team[0]||''}
-  else if(P.team.length===4)return alert('Уже выбрано четыре героя. Сначала освободи место.')
+  else if(P.team.length===4)return alert(tr('Уже выбрано четыре героя. Сначала освободи место.'))
   else{P.team.push(k);who=k;cleanTeam(P.team,P.builds)}
   lead=P.team.find(available);commit();pick();break
  }
@@ -16580,7 +17803,7 @@ function act(c){
   if(!a.team.every(h=>has('characters',h)))return toast('Сначала верни недостающих героев в коллекцию')
   applyTeam(a.team,{...P.builds,...a.builds},'Сборка загружена');break
  }
- case 'remove':if(confirm('Удалить сохранённую сборку «'+P.archive[+k].title+'»?')){P.archive.splice(+k,1);commit()}break
+ case 'remove':if(confirm(tr('Удалить сохранённую сборку')+' «'+P.archive[+k].title+'»?')){P.archive.splice(+k,1);commit()}break
  case 'export':{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(P,null,2)],{type:'application/json'}))
   a.download='Silver-Palace-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);break
@@ -16590,8 +17813,8 @@ function act(c){
  }
 }
 async function stop(){
- await queue;if(unsaved)return alert('Профиль ещё не сохранён. Скачай резервную копию.')
- if(running&&!confirm('Обновление ещё идёт. Завершить программу?'))return
+ await queue;if(unsaved)return alert(tr('Профиль ещё не сохранён. Скачай резервную копию.'))
+ if(running&&!confirm(tr('Обновление ещё идёт. Завершить программу?')))return
  await api('exit');closeModal();window.onbeforeunload=null;document.body.innerHTML='<div class="loading">Работа завершена. Вкладку можно закрыть.</div>'
 }
 async function restore(file){
@@ -16600,14 +17823,16 @@ async function restore(file){
   if(file.size>1500000)throw Error()
   const profile=JSON.parse(await file.text())
   if(profile.v!==1)throw Error()
-  if(!confirm('Заменить текущую коллекцию и сохранённые сборки данными из файла?'))return
+ if(!confirm(tr('Заменить текущую коллекцию и сохранённые сборки данными из файла?')))return
   await queue
-  const result=await api('save',{profile,rev});rev=result.rev;P=profile;unsaved=false;who=P.team[0];lead=who;go(0);toast('Профиль восстановлен')
- }catch(e){alert('Не удалось восстановить профиль. Проверь файл и версию данных.')}
+  const result=await api('save',{profile,rev});rev=result.rev;P=profile;unsaved=false;who=P.team[0];resetDraft(who);trial={};setLanguage();go(0);toast('Профиль восстановлен')
+ }catch(e){alert(tr('Не удалось восстановить профиль. Проверь файл и версию данных.'))}
 }
 function change(el){
  const [op,k]=el.dataset.change.split(':'),v=el.value
- if(op==='lead'){lead=v;$('plans').innerHTML='Подбираю…';requestPlans();return}
+ if(op==='lead'){resetDraft(v);render();return}
+ if(op==='lang'){P.lang=v;closeModal();setLanguage();commit();return}
+ if(op==='lab'){labChange(k,v);return}
  if(op==='filter'||op==='identity'||op==='stars'){
   if(op==='filter')filter=v
   if(op==='identity')identity=v
@@ -16616,11 +17841,12 @@ function change(el){
  }
  if(op==='tier'||op==='lvl'){
   const l=[...lv(k)];l[op==='lvl'?0:1]=Number(v);P.levels[k]=l
+  for(const [h,x] of Object.entries(trial))if(x.m===k)delete trial[h]
   commit();if($('dialog').open)detail('motives',k);return
  }
  const b=P.builds[who]||={}
- if(op==='heroLevel')b.l=Number(v)
- if(op==='equip')b[k]=v
+ if(op==='heroLevel'){b.l=Number(v);delete trial[who]}
+ if(op==='equip'){b[k]=v;delete trial[who]}
  if(op==='cat'){
   const prev=[...(b.c||[])];b.c=[...prev]
   if(v)b.c[Number(k)]=v;else b.c.splice(Number(k),1)
@@ -16641,7 +17867,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='title
 $('dialog').addEventListener('click',e=>{if(e.target===$('dialog')){const b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closeModal()}})
 async function start(){
  const r=await api('start');D=r.db;P=r.profile;rootPath=r.root;rev=r.rev;syncState=r.status;who=P.team[0];lead=who
- warn(r.notice);render()
+ setLanguage();warn(r.notice);render()
  if(syncState.busy)sync('','',true)
 }
 start().catch(error)
@@ -16680,6 +17906,17 @@ def verify(p,db):
             ids('catalysts',b.get('c',[]),3)
             num(b.get('l',0),0,100); string(b.get('n',''),1600)
     require(p['v']==1)
+    require(p.get('lang','ru') in ('ru','en','zh','ja'))
+    for k,n in p.get('stock',{}).items():
+        string(k,140);num(n,0,999999999)
+    for k,item in p.get('training',{}).items():
+        ids('characters',[k])
+        for field,hi in {'pb':6,'basic':10,'skill':10,'ult':10,'swap':10,
+                         'passive':1,'nodes':12,'psyche':6,'head':5,'neck':5,
+                         'weapon':5,'accessory':5,'book':5}.items():
+            if field in item:num(item[field],0,hi)
+    for k,n in p.get('motiveBreak',{}).items():
+        ids('motives',[k]);num(n,0,7)
     for k in KINDS:ids(k,p['own'][k])
     ids('characters',p['exclude'])
     group(p,True)
@@ -16707,34 +17944,132 @@ def verify(p,db):
         require(type(m.get('hide',False))==bool)
     return p
 
-def propose(p,db,lead):
-    """Подбор по ролям и стихиям. Оценки служат для сортировки, это не расчёт урона."""
-    owned=p['own']; heroes=db['characters']
-    pool=[k for k in owned['characters'] if k not in p['exclude']]
-    if lead not in pool: return []
-    def roles(k):return heroes[k]['role']
-    def elem(k):return heroes[k]['affinity']
-    def score(team,variant):
-        r=Counter(map(roles,team[1:]))
-        e=Counter(map(elem,team))
-        defense=r['Лечение']+r['Защита']
-        a=30*bool(r['Пробитие'])+22*bool(r['Поддержка'])-16*r['Урон']
-        a+=min(1,defense)*[27,4,32][variant]-max(0,defense-1)*15
-        a+=min(2,r['Поддержка'])*[2,17,2][variant]
-        a+=12*(e[elem(lead)]-1)+4*sum(n>=2 for n in e.values())
-        a+=3*sum(any(db['motives'][m]['identity']==heroes[h]['identity'] for m in owned['motives']) for h in team)
-        a+=sum(p['builds'].get(h,{}).get('l',0) for h in team)*([0.025,0.015,0.18][variant])
-        a+=3*('gratia' in team)+2*('argos' in team)
-        return a
-    teams=[[lead,*c] for c in itertools.combinations([k for k in pool if k!=lead],min(len(pool)-1,3))]
-    out=[]
-    for j in range(3):
-        if not teams: break
-        t=max(teams,key=lambda t:score(t,j))
-        teams.remove(t)
-        t[1:]=sorted(t[1:],key=lambda h: {'Пробитие':1,'Поддержка':2,'Защита':3,'Лечение':3}.get(roles(h),4))
-        out.append(t)
-    return out
+# Relative weights are sorting preferences, not damage or success percentages.
+# Tuples: coverage of damage / break / amplification / sustain, second support,
+# second breaker, shared attribute. The leader can fill *any* of these roles.
+STRATEGIES={
+ 'balanced':(52,30,30,33,6,-9,5),
+ 'damage':(58,25,39,3,33,-12,3),
+ 'safe':(45,21,24,66,2,-9,4),
+ 'stun':(46,45,19,17,0,16,6),
+ 'element':(46,21,21,21,6,-3,14),
+}
+# Conditional buffs that require a particular Psyche are not assumed active.
+FEATURES={
+ 'morgane':('resonance',{'alf','bentham','rex'},17),
+ 'grimm':('fulmen',{'rex','lorin'},17),
+ 'susan':('gravitas',{'detective','bunsen'},16),
+ 'argos':('glacies',{'bentham','gratia'},10),
+ 'gucia':('alba',{'tinsley','cynthia-ii'},16),
+ 'skink':('radiatio',{'captain-kaboom','firtho'},15),
+ 'red-rose':('ignis',{'cinderella','alf','cordelia'},13),
+ 'cynthia-ii':('group',{'cinderella','alf','captain-kaboom','tinsley'},9),
+ 'captain-kaboom':('swap',{'alf','cinderella','detective','bentham'},6),
+ 'cordelia':('fireBreak',{'alf','cinderella'},12),
+ 'lorin':('voltBreak',{'rex'},11),
+ 'gratia':('shieldCharge',{'alf','tinsley','cinderella','rex','argos'},6),
+}
+COMMON={
+ 'alf':{'argos','cordelia','feys'},'tinsley':{'gucia','cynthia-ii','feys'},
+ 'bentham':{'argos','gucia','firtho'},'rex':{'grimm','lorin','gucia'},
+ 'detective':{'susan','cynthia-ii','feys'},'captain-kaboom':{'skink','cynthia-ii','firtho'},
+ 'cinderella':{'cynthia-ii','argos','firtho'}
+}
+def propose(p,db,lead,chosen=None,mode='balanced',page=0):
+    heroes=db['characters']
+    pool=[k for k in p['own']['characters'] if k not in p['exclude']]
+    if lead not in pool:return dict(variants=[],candidates=[],total=0,page=0)
+    fixed=list(chosen or [lead])
+    if not (1<=len(fixed)<=4 and fixed[0]==lead and len(set(fixed))==len(fixed)
+            and all(k in pool for k in fixed) and mode in STRATEGIES and type(page)==int):
+        raise ValueError('Invalid draft')
+    roles={'Урон':'d','Пробитие':'b','Поддержка':'a','Лечение':'s','Защита':'s'}
+    role={h:roles.get(heroes[h]['role'],'?') for h in pool}
+    attr={h:heroes[h]['affinity'] for h in pool}
+    level={h:p['builds'].get(h,{}).get('l',0) for h in pool}
+    ids={h:heroes[h]['identity'] for h in pool}
+    bag=Counter(db['motives'][k]['identity'] for k in p['own']['motives'])
+    weights=STRATEGIES[mode]
+    flex={'captain-kaboom','tinsley'}
+    pairIndex={}
+    for h in pool:
+        for lineup in heroes[h].get('squads',[]):
+            for left,right in itertools.combinations(lineup,2):
+                for x,y in itertools.product(left,right):
+                    if x==y:continue
+                    primary=left is lineup[0]
+                    value=(7 if x==left[0] and y==right[0] else 5) if primary else 1
+                    pairIndex[x,y]=pairIndex[y,x]=max(pairIndex.get((x,y),0),value)
+    def pair(x,y):
+        common=int(y in COMMON.get(x,()) or x in COMMON.get(y,()))
+        value=max(5*common,pairIndex.get((x,y),0))
+        signal=('guide',x,y) if value>=5 else None
+        if attr[x] and attr[x]==attr[y]:
+            value+=weights[6];signal=('shared',x,y)
+        for src,target in [(x,y),(y,x)]:
+            if src in FEATURES:
+                clue,mates,amount=FEATURES[src]
+                if target in mates:
+                    value+=amount if role[target] in ('b','d') else amount*.55
+                    signal=(clue,src,target)
+        if role[x]==role[y]=='d':value-=14
+        if lead in (x,y):value*=1.35
+        return value,signal
+    edges={}
+    for x,y in itertools.combinations(pool,2):
+        edges[x,y]=edges[y,x]=pair(x,y)
+    def value(team):
+        r=Counter(role[k] for k in team)
+        main=r['d'] or any(k in flex for k in team)
+        base=weights[0]*bool(main)+weights[1]*bool(r['b'])+weights[2]*bool(r['a'])+weights[3]*bool(r['s'])
+        base+=weights[4]*(r['a']>1)+weights[5]*(r['b']>1)
+        base-=18*max(0,r['s']-1)+13*max(0,r['a']-2)+10*max(0,r['b']-2)
+        if mode=='safe' and r['s'] and 'gratia' in team:base+=10
+        if mode=='safe' and 'firtho' in team:base+=12
+        if mode=='element' and attr[lead]:base+=12*sum(k!=lead and attr[k]==attr[lead] for k in team)
+        if mode=='stun' and r['b']>=2:base+=22
+        if mode=='damage' and r['a']>=2:base+=12
+        if not r['d'] and main:base-=16 if lead in flex else 28
+        for k in team:
+            base+=level[k]*.065
+            if k=='gratia':base+=4
+            if k=='cynthia-ii':base+=3
+        need=Counter(ids[h] for h in team)
+        base+=6*sum(min(n,bag[i]) for i,n in need.items())
+        return base+sum(edges[a,b][0] for a,b in itertools.combinations(team,2))
+    def info(team):
+        r=Counter(role[k] for k in team)
+        gaps=[]
+        if not r['d'] and not any(k in flex for k in team):gaps.append('d')
+        if not r['b']:gaps.append('b')
+        if not r['a']:gaps.append('a')
+        if not r['s']:gaps.append('s')
+        links=sorted((edges[x,y] for x,y in itertools.combinations(team,2) if edges[x,y][1]),key=lambda e:-e[0])
+        return dict(team=team,links=[e[1] for e in links[:2]],gaps=gaps)
+    rest=sorted((k for k in pool if k not in fixed),key=lambda h:('dbas?'.index(role[h]),h))
+    variants=[];best={}
+    if len(pool)>=4:
+        for extra in itertools.combinations(rest,4-len(fixed)):
+            team=fixed+list(extra)
+            v=value(team)
+            variants.append((v,team))
+            for h in extra:best[h]=max(best.get(h,float('-inf')),v)
+    variants.sort(key=lambda t:(-t[0],t[1]))
+    candidates=[]
+    if len(fixed)<4:
+        need=Counter(ids[k] for k in fixed)
+        for h in rest:
+            score=.46*value(fixed+[h])+.54*best.get(h,0)
+            if len(fixed)==3:score=best.get(h,score)
+            links=sorted([edges[h,k] for k in fixed if edges[h,k][1]],key=lambda t:-t[0])
+            sameRole=any(role[k]==role[h] for k in fixed)
+            candidates.append((score,dict(hero=h,links=[row[1] for row in links[:2]],repeat=sameRole,
+                                          free=bag[ids[h]]>need[ids[h]],role=role[h])))
+    candidates.sort(key=lambda pair:(-pair[0],pair[1]['hero']))
+    page=max(0,min(page,(len(variants)-1)//6))
+    return dict(variants=[info(team) for v,team in variants[page*6:page*6+6]],
+                total=len(variants),page=page,candidates=[c for _,c in candidates])
+
 
 class LocalOnlyRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,req,fp,code,msg,headers,newurl):
@@ -16774,6 +18109,8 @@ class Store:
                 if filename=='cache':
                     for kind in KINDS:
                         if not set(self.db[kind])<=set(obj[kind]):invalid()
+                    for k,h in self.db['characters'].items():
+                        obj['characters'][k].setdefault('squads',h.get('squads',[]))
                     self.db=obj
                 else:self.profile=verify(obj,self.db)
             except Exception:
@@ -16859,6 +18196,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path=='/':return self.send(UI.replace('__TOKEN__',self.server.token),'text/html; charset=utf-8')
         if self.path=='/city.png':return self.send(self.server.art,'image/png')
         if self.path=='/atlas':return self.send(CARTO)
+        if self.path=='/costs':return self.send(COSTS)
         if self.path.startswith('/art/'):
             data=PICTURES.get(self.path[5:])
             if data:return self.send(base64.b64decode(data),'image/webp')
@@ -16879,7 +18217,7 @@ class Handler(BaseHTTPRequestHandler):
                     write(st.root/'profile.json',profile)
                     st.profile=profile;st.rev+=1;result={'rev':st.rev}
                 elif self.path=='/plan':
-                    result=propose(verify(obj['profile'],st.db),st.db,obj.get('lead'))
+                    result=propose(verify(obj['profile'],st.db),st.db,obj.get('lead'),obj.get('picks'),obj.get('mode','balanced'),obj.get('page',0))
                 elif self.path=='/sync':result=st.sync(obj.get('kind'),obj.get('key'))
                 elif self.path=='/status':result=st.status
                 elif self.path=='/db':result=st.db
